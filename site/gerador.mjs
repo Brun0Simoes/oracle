@@ -32,7 +32,7 @@ function* enumerar(op,k,i=0,parcial=[]){
   for(let z=i;z<=op.length-k;z++)yield* enumerar(op,k-1,z+1,[...parcial,op[z]])
 }
 
-export function gerar(d,quantidade,historico=[],rng=Math.random,modelo='V3.2',k=d.jogos[0].length){
+export function gerar(d,quantidade,historico=[],rng=Math.random,modelo='V3.4',k=d.jogos[0].length){
   if(!Number.isInteger(quantidade)||quantidade<1||quantidade>1000)throw Error('Use de 1 a 1.000 jogos inteiros.')
   const minimo=d.modalidade==='mega'?6:15
   if(!Number.isInteger(k)||k<minimo||k>20)throw Error('Selecione de '+minimo+' a 20 dezenas.')
@@ -77,10 +77,10 @@ export function gerar(d,quantidade,historico=[],rng=Math.random,modelo='V3.2',k=
     const r=avaliar(j,modelo,j)
     if(r){incluir(r);referencia++}
   }
-  const blocos=modelo==='V3.3'&&k>minimo
-  if(blocos)for(const [i,j] of d.ampliadas[k].entries()){
+  const blocos=modelo==='V3.4'?d.blocos34:modelo==='V3.3'?d.ampliadas:null
+  if(blocos&&k>minimo)for(const [i,j] of blocos[k].entries()){
     if(jogos.length===quantidade)break
-    const r=avaliar(j,'V3.3 · blocos',ref.jogos[i])
+    const r=avaliar(j,modelo+' · blocos',ref.jogos[i])
     if(r)incluir(r)
   }
   const reserva=enumerar(permitidas,k)
@@ -125,5 +125,6 @@ export function gerar(d,quantidade,historico=[],rng=Math.random,modelo='V3.2',k=
     data:d.data,instante:new Date().toISOString(),analise:a,confirmacao:d.confirmacao,modelo,
     dezenas:k,estimativa:estimar(d.modalidade,quantidade,k),originais:ref.jogos,
     calibracao:['V3.3','Calibração'].includes(modelo)?d.calibracao:undefined,
+    seletor:['V3.4','Líder 3.4','Sem correção 3.4'].includes(modelo)?d.seletor:undefined,
     distintas:cobertura(jogos,minimo)}
 }

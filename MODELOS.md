@@ -2,7 +2,7 @@
 
 [Abrir e selecionar o modelo no painel](https://brun0simoes.github.io/oracle/#modelos) · [Gerar jogos](https://brun0simoes.github.io/oracle/) · [Protocolo](PROTOCOLO.md)
 
-Use o nome da linha no painel para preencher **Modelo**. Ajuste **Jogos** e **Dezenas por jogo** e clique em **Gerar jogos**. O padrão continua sendo V3.2. Modelos diferentes podem chegar à mesma cartela. O painel respeita o histórico do navegador, inclusive ao trocar de modelo. A opção Aleatório usa amostragem uniforme entre combinações ainda disponíveis.
+Use o nome da linha no painel para preencher **Modelo**. Ajuste **Jogos** e **Dezenas por jogo** e clique em **Gerar jogos**. A primeira geração usa a V3.4. O navegador conserva os lotes e a última escolha. Modelos diferentes podem chegar à mesma cartela. O painel respeita o histórico do navegador, inclusive ao trocar de modelo. A opção Aleatório usa amostragem uniforme entre combinações ainda disponíveis.
 
 ## Comparação histórica com apostas simples
 
@@ -12,6 +12,9 @@ Cada modelo usa a mesma quantidade de jogos por concurso, oito na Mega e dez na 
 
 | Modelo | Mega 4+ | Final 4+ | Viradas máx. | Loto 13+ | Final 13+ | Loto 11+ |
 |---|---:|---:|---:|---:|---:|---:|
+| V3.4 | 10 | 2 | 3 | 61 | 13 | 2923 |
+| Líder 3.4 | 8 | 3 | 3 | 62 | 9 | 2690 |
+| Sem correção 3.4 | 9 | 2 | 3 | 60 | 14 | 2914 |
 | V3.3 | 12 | 8 | 3 | 54 | 8 | 2971 |
 | Calibração | 6 | 4 | 3 | 56 | 9 | 2992 |
 | V3.2 | 6 | 2 | 3 | 71 | 15 | 2595 |
@@ -77,9 +80,32 @@ O corte aleatório V3 usa uma seleção casual de exclusões sobre uma ordem ada
 
 A liderança muda por período. Na Lotofácil, Troca local atingiu 75 vezes a meta no histórico completo e 17 no trecho final. Bayes atingiu 63 e 24. A mistura Grade 4 + Base 6 atingiu 70 e 26. A V3.1 conseguiu seis quadras na metade final da Mega. Nenhum método atingiu quatro pontos nas Viradas. As estratégias compartilham dados, e o período final já foi examinado. Escolher o maior total depois do teste introduz viés. A comparação serve para acompanhamento prospectivo. As técnicas de [validação com origem móvel](https://otexts.com/fpp3/tscv.html) e o estudo de [White sobre seleção entre muitas alternativas](https://users.ssc.wisc.edu/~behansen/718/White2000.pdf) orientam essa interpretação.
 
+## V3.4 e seleção automática
+
+O [seletor](v32/seletor34.py) mantém uma memória por modalidade. A Mega aprende com concursos regulares e Viradas já realizados, excluindo o especial 3010. As Viradas são avaliadas em separado. A Lotofácil tem memória própria. Os modelos são avaliados em paralelo mesmo quando não são escolhidos. A decisão é calculada uma vez por data, antes de observar qualquer resultado daquele dia. O primeiro sorteio começa com notas iguais. O desempate segue a ordem do catálogo.
+
+1. **Candidatos.** São 36 na Mega e 48 na Lotofácil. Os controles Corte aleatório V3, Uniforme, Amostra fixa e Aleatório permanecem disponíveis para comparação. Os novos métodos da 3.4 não votam em si mesmos.
+2. **Aprendizado.** A melhor pontuação da cartela dá 1 ponto ao atingir a meta menos um acerto, mais 5 ao atingir a meta e mais 2 ao ultrapassá-la. A meta é 4 na Mega e 13 na Lotofácil. A cada concurso subtraímos a média de pontos dos candidatos. O saldo ponderado é dividido pelo peso acumulado dos concursos mais 100, para suavizar o início. A nota combina 40% da série com meia-vida de 100 concursos e 60% da série com meia-vida de 500.
+3. **Combinação.** As quatro primeiras cartelas diferentes recebem pesos de 40%, 30%, 20% e 10%. Cada estratégia vota pela frequência da dezena na cartela, descontada a média, mais metade da posição média de seus parceiros de bilhete na V3.3, numa escala de +1 a −1. O voto de cada estratégia é dividido pelo maior valor absoluto, com divisor mínimo 1. A classificação inicial usa 80% desse consenso e 20% da ordem da V3.3.
+4. **Correção.** O modelo observa a cada sorteio quais dezenas do quinto inferior da classificação inicial saíram. Acumula por dezena o excesso de presenças sobre a taxa uniforme, com meia-vida de 500 concursos. Para as dezenas atualmente nesse grupo, soma o dobro do excesso dividido pelo total de observações ponderadas mais 50, limitado a 0–0,15. As posições corrigidas alimentam os blocos da V3.3. Não há veto obrigatório. Na Lotofácil, subir na classificação pode apenas mudar os parceiros da dezena.
+5. **Conferência.** O arquivo Histórico da V3.4 contém o corte, os quatro métodos, a ordem final, as dezenas que saíram do quinto inferior, os jogos e os acertos por concurso. A trilha acompanha novos resultados. A tabela mantém as datas de corte fixas para comparação. O histórico pessoal do navegador impede repetições e não interfere no aprendizado.
+
+### Efeito observado nos concursos regulares
+
+| Versão | Mega 4 / 5 / 6 por bilhete | Lotofácil 13 / 14 / 15 por bilhete |
+|---|---:|---:|
+| V3.4 | 10 / 0 / 0 | 58 / 3 / 0 |
+| Líder 3.4 | 8 / 0 / 0 | 60 / 2 / 0 |
+| Sem correção 3.4 | 9 / 0 / 0 | 56 / 4 / 0 |
+| V3.3 | 12 / 0 / 0 | 50 / 4 / 0 |
+| V3.2 | 5 / 1 / 0 | 70 / 1 / 0 |
+| Troca local | 5 / 1 / 0 | 74 / 1 / 0 |
+
+A correção acrescentou um concurso na meta na Mega e não perdeu nenhum. Na Lotofácil acrescentou 15 e perdeu 14 em relação à mesma combinação sem revisão. Contra usar só a líder, a versão completa teve saldo de +2 na Mega e −1 na Lotofácil. Os totais da V3.4 estão dentro das faixas centrais de 95% do controle aleatório. A avaliação é retrospectiva e não comprova previsão de sorteios futuros.
+
 ## V3.3 e Calibração
 
-Na Mega, a V3.3 e o Corte aleatório V3 empataram em 12 concursos com 4+ acertos. As 12 premiações simuladas da V3.3 foram quadras. A V3.2 registrou cinco quadras e uma quina. Na Lotofácil, a V3.3 teve 50 bilhetes de 13 e quatro de 14, contra 70 de 13 e um de 14 da V3.2. Nenhum dos dois chegou a 15. Mais quadras ou mais bilhetes de 14 em uma amostra não demonstram maior rentabilidade. A V3.2 continua como padrão.
+Na Mega, a V3.3 e o Corte aleatório V3 empataram em 12 concursos com 4+ acertos. As 12 premiações simuladas da V3.3 foram quadras. A V3.2 registrou cinco quadras e uma quina. Na Lotofácil, a V3.3 teve 50 bilhetes de 13 e quatro de 14, contra 70 de 13 e um de 14 da V3.2. Nenhum dos dois chegou a 15. Mais quadras ou mais bilhetes de 14 em uma amostra não demonstram maior rentabilidade.
 
 O [calibrador](v32/extensoes.py) usa as posições dadas por Bayes, Ridge residual, Rede neural, XGBoost, Athon e Adaptativo. Cada classificação é dividida em cinco grupos de igual tamanho. Após cada resultado, para cada grupo são acumuladas as presenças observadas menos as esperadas pela taxa uniforme. A memória anterior recebe peso 0,995. A soma é dividida pelas observações ponderadas mais o equivalente a 100 concursos neutros. Na primeira avaliação o histórico de calibração está vazio. Concursos do mesmo dia compartilham a previsão.
 

@@ -1,4 +1,4 @@
-# Oracle 3.3
+# Oracle 3.4
 
 [**Comparar os modelos e escolher no painel**](https://brun0simoes.github.io/oracle/#modelos) · [Tabela completa no GitHub e pesquisa de cobertura](MODELOS.md)
 
@@ -6,9 +6,24 @@
 
 Aplicação em português para montar jogos simples da Mega da Virada e da Lotofácil, auditar as decisões e comparar estratégias em sorteios passados. O histórico serve para estudar hipóteses. Em sorteios uniformes, qualquer conjunto de bilhetes distintos do mesmo tamanho tem a mesma probabilidade de prêmio máximo. Não há garantia de prêmio nem demonstração de retorno financeiro.
 
-## Novidades da versão 3.3
+## Seleção automática da V3.4
 
-Há 38 estratégias na Mega e 51 na Lotofácil, mais a opção Aleatório em cada uma. Busque pelo nome na tabela. A V3.3 combina calibração dos erros com uma distribuição por blocos. No primeiro lote sem conflitos, oito jogos da Mega cobrem todas as combinações simples pagas sem repetições em qualquer tamanho. Na Lotofácil, isso vale para os dez jogos até 19 dezenas. Veja [resultados, limites e métodos anteriores](MODELOS.md). A primeira geração mantém a V3.2 para preservar a comparação com os testes anteriores.
+A V3.4 é o padrão de uma nova instalação. Se o navegador já tem lotes, ele conserva a última escolha. Selecione **V3.4** no gerador e clique em **Gerar jogos**. Em **Análise**, consulte as quatro estratégias selecionadas, suas notas, o peso de cada uma, as dezenas revistas e o arquivo **Histórico da V3.4**. Os relatórios dos lotes antigos continuam disponíveis.
+
+Há 41 estratégias na Mega e 54 na Lotofácil, além da opção Aleatório em cada modalidade. O seletor aprende com resultados publicados e combina cartelas diferentes. Mantém a distribuição em blocos da V3.3. Só o primeiro lote padrão sem conflito com o histórico corresponde aos bilhetes do teste.
+
+| Estratégia | Mega regular 4+ de 1.942 | Lotofácil 13+ de 3.825 |
+|---|---:|---:|
+| V3.4 automática | 10 | 61 |
+| Apenas a líder | 8 | 62 |
+| Combinação sem correção | 9 | 60 |
+| V3.3 | 12 | 54 |
+| V3.2 | 6 | 71 |
+| V3.1 | 9 | 59 |
+| Troca local | 6 | 75 |
+| Média aleatória | 6,75 | 56,68 |
+
+Nos 17 sorteios da Virada a V3.4 chegou a três acertos. A versão automática não liderou o histórico. Consulte os [resultados por período e o método](MODELOS.md) antes de interpretar o ranking.
 
 ## Usar pelo navegador
 

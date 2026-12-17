@@ -2,6 +2,9 @@ import {$,tabela,csv} from './base.mjs'
 import {estimar} from './gerador.mjs'
 
 export const descricao={
+  'V3.4':'Seleciona quatro estratégias automaticamente, combina suas escolhas e revê dezenas subestimadas. Usa os blocos da V3.3.',
+  'Líder 3.4':'Usa só a cartela simples e os vetos da primeira colocada na classificação automática.',
+  'Sem correção 3.4':'Combina os quatro modelos escolhidos antes de revisar as dezenas subestimadas.',
   'V3.3':'Calibra seis previsores pelos acertos anteriores e usa blocos de baixa sobreposição, inclusive em jogos ampliados.',
   Calibração:'Reavalia cinco faixas de cada previsor pelo desempenho anterior. Aplica a ordem corrigida à grade de Cobertura.',
   Uniforme:'Embaralha a ordem das dezenas com semente fixa por concurso e aplica a grade padrão.',
@@ -60,7 +63,7 @@ export function configurar(d,preferencia){
   const k=d.jogos[0].length
   $('#modelo').replaceChildren(...[...d.metodos,'Acaso'].map(m=>new Option(rotulo(m),m)))
   $('#dezenas').replaceChildren(...Array.from({length:21-k},(_,i)=>new Option(String(i+k),String(i+k))))
-  $('#modelo').value=preferencia?.modelo||'V3.2'
+  $('#modelo').value=preferencia?.modelo||'V3.4'
   $('#dezenas').value=preferencia?.dezenas||k
   $('#q').value=preferencia?.quantidade||d.jogos.length
 }
@@ -73,7 +76,7 @@ export function resumo(d){
   aviso.innerHTML='<span>'+format(e.total)+(e.total===1?' aposta simples':' apostas simples equivalentes')+' · <strong>'+moeda(e.custo)+'</strong> estimados</span>'+
     (k>minimo?'<span>'+moeda(e.custo/q)+' por jogo · '+e.simples+' combinações</span>':'')+
     '<a href="https://loterias.caixa.gov.br/Paginas/'+(mod==='mega'?'Mega-Sena':'Lotofacil')+'.aspx" target="_blank" rel="noopener">Tabela CAIXA ↗</a>'
-  $('#explicacao').textContent=descricao[m]
+  $('#explicacao').textContent=descricao[m]+(m==='V3.4'?' Seleção atual · '+d.seletor.selecionados.map(rotulo).join(' · '):'')
   $('#explicacao').title=descricao[m]
 }
 export function comparar(d,escolher){
@@ -85,6 +88,9 @@ export function comparar(d,escolher){
     <p id="escopo"></p><p>Toque no nome para selecionar. O sinal + indica concursos com pelo menos um acerto nessa faixa. As colunas sem + contam bilhetes exatos.</p>
     <div class="busca"><input type="search" placeholder="Buscar modelo" id="buscar" aria-label="Buscar modelo"><span id="contagem" aria-live="polite"></span></div>
     <div id="comparativo"></div>
+    <details><summary>Como funciona a V3.4 automática?</summary>
+    <p>A classificação usa apenas resultados de datas anteriores. O modelo combina as quatro primeiras estratégias com cartelas diferentes. Os pesos são 40%, 30%, 20% e 10%. A revisão favorece dezenas que ficaram entre as últimas posições e saíram acima do esperado em situações anteriores. A grade segue a distribuição da V3.3.</p>
+    <p>Compare com Líder 3.4 para testar a primeira colocada sozinha e com Sem correção 3.4 para medir o efeito da revisão. Em Análise, consulte as notas de cada estratégia e baixe o histórico de decisões.</p></details>
     <details><summary>Como funciona a V3.3?</summary>
     <p>Seis previsores ordenam as dezenas. A cada concurso, a V3.3 atualiza o histórico de acertos por faixa de posição e corrige a classificação seguinte. A opção Calibração usa a mesma ordem com a grade da estratégia Cobertura.</p>
     <p>${mega?'Os oito bilhetes iniciais têm no máximo cinco dezenas em comum por par, mesmo ampliados até 20. Nenhuma combinação simples se repete entre eles.':'Os dez bilhetes iniciais não repetem combinações simples até 19 dezenas. Com 20, cobrem 154.620 combinações simples distintas das 155.040 pagas.'} Vale para o primeiro lote padrão de cada tamanho, sem jogos anteriores em conflito. Confira a contagem no gerador.</p></details>

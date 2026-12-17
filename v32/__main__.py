@@ -29,7 +29,7 @@ def sincronizar(destino, nome, online=True, forcar=False):
             except Exception as outro:
                 print(nome,"última base preservada",type(outro).__name__,outro,flush=True)
                 status="falha"
-    if forcar or not antigo or tuple(antigo.get("metodos",()))!=metodos(mega) or len(dados)!=antigo["corte"]:
+    if forcar or not antigo or antigo.get("versao")!="3.4" or tuple(antigo.get("metodos",()))!=metodos(mega) or len(dados)!=antigo["corte"]:
         resultado=rodar(dados,mega)
     else:
         resultado=antigo

@@ -5,6 +5,7 @@ from v3.cenarios import referencia
 from v3.cartelas import mapear, moldes, validar
 from . import RAIZ
 from .extensoes import Extensoes, MEGA, LOTO
+from .seletor34 import Seletor34, NOVOS
 import json
 from scipy.stats import binom
 from math import comb
@@ -17,7 +18,7 @@ METODOS = ("V3.2","V3.1","Local","Revisão","Recuperação","V3","Cobertura",
 
 
 def metodos(mega):
-    return ("V3.3","Calibração",*METODOS,"Equilibrada","Uniforme","V3 sem popularidade",
+    return (*NOVOS,"V3.3","Calibração",*METODOS,"Equilibrada","Uniforme","V3 sem popularidade",
             *(MEGA if mega else LOTO))
 
 
@@ -26,6 +27,8 @@ def catalogo(p, mega):
     efetivo = dict(p["escolhas"])
     efetivo["V3.2"] = p["analise"]["metodo"]
     efetivo["Recuperação"] = p["analise"]["recuperado"] or efetivo["V3.1"]
+    lider=p["lider34"]
+    efetivo["Líder 3.4"]=efetivo.get(lider,lider)
     revisao = {x+1 for x in p["vetos"]["Local"]}
     if p["analise"]["revisao"]:
         volta, sai = p["analise"]["revisao"]
@@ -47,6 +50,8 @@ def rodar(dados,mega):
     motor=Motor(mega)
     extra=Extensoes(mega)
     nomes=metodos(mega)
+    auto=Seletor34(mega,nomes)
+    trilha=[]
     a=motor.a
     pred,y,_=estimar(dados,a.n,a.k,200 if mega else 30)
     beta,_=popularidade(dados,y)
@@ -67,6 +72,9 @@ def rodar(dados,mega):
         ordem=np.lexsort((np.arange(a.n),posicoes.mean(0),np.median(posicoes,axis=0)))
         p["jogos"]["Cobertura"]=mapear(grade,ordem.tolist())
         p["jogos"].update(extra.prever(posicoes,grade,ordem.tolist()))
+        p["jogos"].update(auto.decidir(p["jogos"],extra.ordem))
+        decisao=auto.relatorio
+        p["lider34"]=decisao["selecionados"][0]
         if i==len(dados):
             break
         det=p["analise"]
@@ -81,6 +89,9 @@ def rodar(dados,mega):
             s=set(r["jogo"])
             pontos={m:[len(s.intersection(x)) for x in jogos] for m,jogos in p["jogos"].items()}
             mx={m:max(v) for m,v in pontos.items()}
+            auto.observar(mx,y[j])
+            trilha.append([j+1,i,[nomes.index(m) for m in decisao["selecionados"]],
+                           decisao["ordem"],decisao["voltam"]])
             if j<limite:
                 grupos=["Viradas"] if r["grupo"]=="Virada" else ["Completo","Inicial" if j+1<=div else "Final"]
                 for g in grupos:
@@ -115,8 +126,10 @@ def rodar(dados,mega):
             if metodo in METODOS and metodo!="Condicional":
                 c["cauda"]=float(binom.sf(c["meta"]-1,n,prob))
         tab["Acaso"]=dict(n=n,meta=ac["esperado_concursos"],faixa=np.quantile(ac["concursos"],[.025,.975]).tolist())
-    return dict(analise=p["analise"], jogos=p["jogos"]["V3.2"], caminhos={m:p["jogos"][m] for m in CAMINHOS},
+    return dict(analise=p["analise"], jogos=p["jogos"]["V3.4"], caminhos={m:p["jogos"][m] for m in CAMINHOS},
+                seletor=auto.relatorio, trilha=trilha, molde34=auto.grades[a.k],
+                blocos34={k:mapear(g,auto.ordem) for k,g in auto.grades.items()},
                 modelos=catalogo(p,mega), metodos=nomes, cobertura=None if mega else desenho,
                 calibracao=extra.ajuste, ampliadas={k:mapear(g,extra.ordem) for k,g in extra.moldes.items()},
                 historico=stats, auditoria=auditoria, concursos=dados, corte=len(dados),
-                data=dados[-1]["data"], modalidade="mega" if mega else "lotofacil", versao="3.2")
+                data=dados[-1]["data"], modalidade="mega" if mega else "lotofacil", versao="3.4")

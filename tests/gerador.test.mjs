@@ -8,15 +8,15 @@ test('União de três jogos ampliados com a mesma combinação central',()=>{
  assert.equal(cobertura(Array(13).fill(jogos[0]),6),null)
 })
 for(const mod of ['mega','lotofacil']){
- test('V3.3 e combinações simples únicas em '+mod,()=>{
+ for(const modelo of ['V3.3','V3.4'])test(modelo+' e combinações simples únicas em '+mod,()=>{
    const d=JSON.parse(readFileSync('site/'+mod+'.json'))
    const base=mod==='mega'?6:15
    for(let k=base;k<=20;k++){
      const n=d.jogos.length
-     const l=gerar(d,n,[],Math.random,'V3.3',k)
+     const l=gerar(d,n,[],Math.random,modelo,k)
      assert.equal(l.distintas,mod==='lotofacil'&&k===20?154620:l.estimativa.total)
      if(mod==='mega')assert(l.passos.every(p=>p.max<=5))
-     const prox=gerar(d,n,[l],Math.random,'V3.3',k)
+     const prox=gerar(d,n,[l],Math.random,modelo,k)
      assert.equal(new Set([...l.jogos,...prox.jogos].map(chave)).size,2*n)
    }
  })
@@ -57,7 +57,7 @@ for(const mod of ['mega','lotofacil']){
     for(const j of l.jogos){
       assert.equal(new Set(j).size,d.jogos[0].length)
       assert(!vistos.has(chave(j)))
-      assert(!j.some(x=>d.analise.vetos.includes(x)))
+      assert(!j.some(x=>l.analise.vetos.includes(x)))
       vistos.add(chave(j))
     }
     lotes.push(l)

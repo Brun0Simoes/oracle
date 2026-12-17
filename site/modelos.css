@@ -1,4 +1,8 @@
 /* Controles e comparação */
+#selecao34{border-top:1px solid #e4def3;padding-top:20px;margin-top:18px}
+#selecao34 summary{cursor:pointer}
+#selecao34 h2{line-height:1.35;font-size:18px}
+#selecao34 tbody tr:first-child td{color:var(--purple);font-weight:650}
 .busca{display:flex;align-items:center;gap:12px;margin:14px 0;font-size:13px;color:var(--muted)}
 #buscar{border:1px solid #cec1ea;width:min(55%,260px);padding:9px 12px;border-radius:9px;color:var(--ink);background:white;font:inherit}
 .unicas{font-size:13px;margin-top:15px}.unicas b{color:var(--purple)}

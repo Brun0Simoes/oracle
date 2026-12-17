@@ -1,5 +1,22 @@
 import {$,pad,nums,tabela,csv,data} from './base.mjs'
 import {descricao,rotulo,moeda} from './modelos.mjs'
+function painel34(l,med){
+ const s=l.seletor
+ if(!s)return ''
+ const lider=l.modelo==='Líder 3.4',corrigir=l.modelo==='V3.4'
+ return `<section id="selecao34"><h2>Seleção automática · ${s.total.toLocaleString('pt-BR')} resultados anteriores</h2>
+ <p>${lider?'Apenas o primeiro modelo fornece os bilhetes deste lote.':'A V3.4 seleciona as quatro primeiras estratégias com cartelas diferentes. Os pesos são aplicados às dezenas e aos seus parceiros de jogo.'}</p>
+ ${tabela(['Estratégia','Peso','Nota','Curto prazo','Longo prazo'],s.selecionados.map((x,i)=>[rotulo(x),((lider?Number(!i):s.pesos[i])*100).toFixed(0)+'%',...s.ranking.find(r=>r[0]===x).slice(1).map(med)]))}
+ <p>Cada modelo recebe 1 ponto ao chegar a ${l.modalidade==='mega'?3:12} acertos, mais 5 ao atingir ${l.modalidade==='mega'?4:13} e mais 2 ao atingir ${l.modalidade==='mega'?5:14}. O saldo desconta a média dos concorrentes. A nota dá 40% ao prazo curto e 60% ao longo. O peso de cada resultado cai pela metade após 100 e 500 concursos, respectivamente.</p>
+ <details><summary>Ver a classificação completa</summary>${tabela(['Modelo','Nota','Curto','Longo'],s.ranking.map(([x,...r])=>[rotulo(x),...r.map(med)]))}</details>
+ ${lider?'':`<p>O consenso dos modelos recebe 80% do peso e a ordem da V3.3 recebe 20%. A grade distribui as dezenas por posição. ${corrigir?'A revisão elevou estas dezenas acima do quinto inferior da classificação · '+nums(s.voltam)+'.':'Esta opção ignora a revisão final.'} A revisão muda a ordem sem impor vetos.</p>
+ <details><summary>Conferir posições e erros</summary>
+ <p>Ordem inicial · ${nums(s.antes)}</p>
+ ${corrigir?`<p>Ordem corrigida · ${nums(s.ordem)}</p><p>Para cada dezena no quinto inferior, comparamos presenças reais e esperadas em situações anteriores semelhantes. O bônus é o dobro do excesso dividido pelas observações mais 50, limitado entre 0 e 0,15. A memória tem meia-vida de 500 concursos.</p>
+ ${tabela(['Dezena','Observações ponderadas','Excesso','Bônus'],s.revisao.map(([x,...r])=>[pad(x),...r.map(med)]))}`:''}</details>`}
+ </section>`
+}
+
 export function analise(d,l){
  const a=l.analise,mega=d.modalidade==='mega',h=mega?4:13,q=mega?8:10
  const usados=l.jogos.flat(), esc=a.revisao
@@ -19,6 +36,7 @@ export function analise(d,l){
  <p>A nota combina 80% da média dos desvios com 20% do consenso das posições ajustado à escala dos desvios. A nota serve para ordenar as dezenas e não representa uma chance de acerto.</p>
  <p>Ordem aplicada · ${nums(l.calibracao.ordem)}</p>
  ${m==='V3.3'?'<p>A V3.3 usa blocos predefinidos para os primeiros jogos de cada tamanho. Se houver repetição com o histórico ou sobrarem jogos a preencher, o gerador busca variações.</p>':''}</details>`:''}
+ ${painel34(l,med)}
  ${espelho}
  <p>A comparação lê todos os concursos anteriores da modalidade${mega?', incluindo os regulares da Mega-Sena. A Mega da Virada é avaliada à parte':''}. Compara frequência suavizada, regressão, rede neural, XGBoost, combinação de correções e média adaptativa. Os pesos mudam conforme o erro dos modelos após cada resultado confirmado.</p></article>
  <article><h2>1. Quais dezenas poderiam ter sido descartadas por engano?</h2>
@@ -48,6 +66,15 @@ export function analise(d,l){
 }
 
 export function vincular(d,l){
+ const botao=document.createElement('button')
+ botao.textContent='Histórico da V3.4'
+ botao.id='trilha'
+ $('#audit').after(botao)
+ botao.onclick=()=>csv('selecao-34-'+d.modalidade,[['Concurso','Base até','Data','1º · 40%','2º · 30%','3º · 20%','4º · 10%','Ordem','Recuperadas','Jogos V3.4','Acertos','Sorteadas'],...d.trilha.map(([n,c,ids,ordem,voltam])=>{
+   const r=d.concursos[n-1]
+   const js=d.molde34.map(linha=>linha.map(i=>ordem[i]).sort((a,b)=>a-b))
+   return [n,c,r.data,...ids.map(i=>rotulo(d.metodos[i])),nums(ordem),nums(voltam),js.map(nums).join(' / '),js.map(j=>j.filter(x=>r.jogo.includes(x)).length),nums(r.jogo)]
+ })])
  $('#rel').onclick=()=>{
    const a=document.createElement('a')
    a.href=URL.createObjectURL(new Blob([JSON.stringify({lote:l,testes:d.historico},null,2)],{type:'application/json'}))

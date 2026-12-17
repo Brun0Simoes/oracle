@@ -18,7 +18,7 @@ function cobertura(jogos,k){
 function ampliar(d,k,rng){
   const permitidas=d.analise.riscos.map((_,i)=>i+1).filter(x=>!d.analise.vetos.includes(x))
   const vistos=new Set()
-  return d.jogos.map(origem=>{
+  return d.modelos['V3.2'].jogos.map(origem=>{
     for(;;){
       const op=permitidas.filter(x=>!origem.includes(x)),j=origem.slice()
       while(j.length<k)j.push(...op.splice(Math.floor(rng()*op.length),1))
