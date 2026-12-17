@@ -1,5 +1,7 @@
 # Oracle 3.2
 
+[**Comparar os 27 modelos e escolher no painel**](https://brun0simoes.github.io/oracle/#modelos) · [Tabela completa no GitHub e pesquisa de cobertura](MODELOS.md)
+
 [Abrir o gerador](https://brun0simoes.github.io/oracle/) · [Análise do modelo](https://brun0simoes.github.io/oracle/#analise) · [Protocolo do experimento](PROTOCOLO.md) · [Execuções da atualização](https://github.com/Brun0Simoes/oracle/actions/workflows/pages.yml)
 
 Aplicação em português para montar jogos simples da Mega da Virada e da Lotofácil, auditar as decisões e comparar estratégias em sorteios passados. O histórico serve para estudar hipóteses. Em sorteios uniformes, qualquer conjunto de bilhetes distintos do mesmo tamanho tem a mesma probabilidade de prêmio máximo. Não há garantia de prêmio nem demonstração de retorno financeiro.
@@ -7,7 +9,7 @@ Aplicação em português para montar jogos simples da Mega da Virada e da Lotof
 ## Usar pelo navegador
 
 1. Escolha a modalidade. A primeira abertura salva a cartela padrão com 8 jogos de 6 dezenas ou 10 jogos de 15 dezenas. Confira o número e a data do concurso usado como base.
-2. Use o campo de quantidade para escolher de 1 a 1.000 jogos por lote. Clique em **Gerar jogos**. O botão consulta a versão publicada da base antes de montar novas combinações.
+2. Em **Modelos**, escolha o período e clique no nome de uma estratégia ou use a lista no gerador. Defina de 1 a 1.000 jogos e, separadamente, de 6 a 20 dezenas por jogo na Mega ou de 15 a 20 na Lotofácil. Confira o valor estimado e clique em **Gerar jogos**. O botão consulta a versão publicada antes de montar novas combinações. A escolha se aplica ao próximo lote.
 3. Clique em uma dezena no mapa para consultar o motivo da sua classificação. Abra **Análise do modelo** para consultar vetos iniciais e finais, índices de risco, todas as trocas simuladas, critérios de recuperação e acertos por período. Baixe o relatório JSON do lote ou a auditoria histórica CSV.
 4. Em **Histórico**, reabra lotes e acompanhe os acertos. A conferência considera o primeiro sorteio posterior ao corte e ao dia do registro em Brasília. Na Mega, considera apenas a próxima Virada disponível. O registro no próprio dia fica fora da conferência desse dia.
 
@@ -55,6 +57,8 @@ git push origin main
 ## O que a versão 3.2 mede
 
 A [classificação original](v3/previsao.py) combina frequência suavizada, regressão, rede neural, XGBoost e correção de resíduos. A [versão 3.1](v31/aprendiz.py) monitora os caminhos mesmo quando suspensos. A [versão 3.2](v32/motor.py) aprende com os vetos anteriores, simula a cobertura de todas as trocas individuais e pode recuperar um caminho suspenso. A troca local preserva a posição dos demais números nos jogos. Os blocos de sorteios de uma mesma data são avaliados antes de incorporar os resultados do dia.
+
+O modo Cobertura busca ampliar o conjunto de resultados cobertos. Consulte a [comparação das grades, dos modelos e das ampliações](MODELOS.md).
 
 O [gerador do navegador](site/gerador.mjs) respeita os vetos finais, compara candidatos, evita combinações repetidas e penaliza concentração no lote e uso excessivo nos últimos 15 lotes. As variações personalizadas têm sua própria explicação. Só a cartela padrão entra na comparação histórica. Gerar mais variações muda a distribuição e o controle de repetição. O modelo aprende com resultados observados, nunca com palpites gerados pelo usuário.
 

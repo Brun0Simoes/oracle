@@ -1,31 +1,38 @@
 import {$,pad,nums,tabela,csv,data} from './base.mjs'
+import {descricao,rotulo,moeda} from './modelos.mjs'
 export function analise(d,l){
  const a=l.analise,mega=d.modalidade==='mega',h=mega?4:13,q=mega?8:10
  const usados=l.jogos.flat(), esc=a.revisao
  const top=a.trocas.slice().sort((x,y)=>y[2]-y[3]-x[2]+x[3])
  const med=v=>v.toFixed(3).replace('.',',')
- const so=a.recuperado
+ const so=a.recuperado,m=l.modelo||'V3.2',nome=rotulo(m),modo32=m==='V3.2'
+ const variacao=l.jogos.length!==l.referencia
+ const txtCusto=l.estimativa?' · '+moeda(l.estimativa.custo)+' estimados':''
+ const espelho=modo32?'':'<p>Os diagnósticos de risco, revisão e recuperação abaixo permitem comparar com a V3.2. Apenas as regras de <b>'+nome+'</b> e seus vetos indicados acima valem neste lote.</p>'
  return `<div class="detail"><article><div class="flex"><h2>Como os jogos foram montados</h2><button id="rel">Baixar relatório</button></div>
- <p>Lote de ${l.jogos.length} jogos de ${data(l.instante)} · Base ${l.corte}. Caminho aplicado <b>${a.metodo}</b>. A versão 3.1 teria escolhido <b>${a.anterior}</b>.</p>
- <p>O modelo lê todos os concursos anteriores da modalidade${mega?', incluindo os regulares da Mega-Sena. A Mega da Virada é avaliada à parte':''}. Compara frequência suavizada, regressão, rede neural, XGBoost, combinação de correções e média adaptativa. Os pesos mudam conforme o erro dos modelos após cada resultado confirmado.</p></article>
+ <p><b>${nome}</b> · ${l.jogos.length} jogos de ${l.jogos[0].length} dezenas${txtCusto} · ${data(l.instante)} · Base ${l.corte}.</p>
+ <p>${descricao[m]} Caminho aplicado <b>${rotulo(a.metodo)}</b>. Vetos do lote <b>${nums(a.vetos)}</b>.</p>
+ ${l.originais?.length?'<details><summary>Cartela original do modelo</summary>'+tabela(['Jogo','Dezenas'],l.originais.map((j,i)=>[pad(i+1),nums(j)]))+'</details>':''}
+ ${espelho}
+ <p>A comparação lê todos os concursos anteriores da modalidade${mega?', incluindo os regulares da Mega-Sena. A Mega da Virada é avaliada à parte':''}. Compara frequência suavizada, regressão, rede neural, XGBoost, combinação de correções e média adaptativa. Os pesos mudam conforme o erro dos modelos após cada resultado confirmado.</p></article>
  <article><h2>1. Quais dezenas poderiam ter sido descartadas por engano?</h2>
- <p>Vetos iniciais <b>${nums(a.iniciais)}</b>. A troca local retira as últimas dezenas na classificação das previsões corrigidas e só preenche as vagas. Quanto menor a posição abaixo, mais próxima do corte.</p>
+ <p>Vetos iniciais da V3.2 <b>${nums(a.iniciais)}</b>. A troca local retira as últimas dezenas na classificação das previsões corrigidas e só preenche as vagas. Quanto menor a posição abaixo, mais próxima do corte.</p>
  <p>O índice combina 70% do histórico de erros em vetos parecidos e 30% da memória geral. Considera a posição, os votos dos seis classificadores, o último sorteio e a dezena. O peso dos erros de veto diminui 0,5% por concurso. Um índice alto recomenda cautela ao excluir. É uma pontuação, não uma probabilidade calibrada.</p>
- ${tabela(['Dezena','Posição','Votos pelo veto','Índice','Decisão','Usos no lote'],a.riscos.map((x,i)=>[pad(i+1),a.posicoes[i],a.votos[i]+' / 6',med(x),a.vetos.includes(i+1)?'Excluída':a.iniciais.includes(i+1)?'Liberada':'Elegível',usados.filter(n=>n===i+1).length]))}</article>
- <article><h2>2. Simulação de caminhos alternativos</h2>
+ ${tabela(['Dezena','Posição','Votos pelo veto','Índice','Decisão','Usos no lote'],a.riscos.map((x,i)=>[pad(i+1),a.posicoes[i],a.votos[i]+' / 6',med(x),a.vetos.includes(i+1)?'Excluída':modo32&&a.iniciais.includes(i+1)?'Liberada':'Elegível',usados.filter(n=>n===i+1).length]))}</article>
+ <article><h2>2. Simulação de caminhos da V3.2</h2>
  <p>Foram analisadas ${a.total} trocas de uma excluída por uma presente. O modelo testa os mesmos 256 sorteios para todas elas. Em 128, as dezenas vetadas recebem peso 1,7. Os demais são uniformes. Esse cenário força erros de descarte para medir o impacto. A distribuição original atingiu ${h-1}+ em ${a.simulados} simulações.</p>
  <p>A revisão exige saldo positivo de cenários e diferença de índice acima de 0,02. Maximiza a diferença mais o saldo dividido por 256. Trocar duas posições preserva a cobertura teórica de ${h}+ no lote padrão. ${esc.length?'A revisão propôs a volta de '+pad(esc[0])+' no lugar de '+pad(esc[1])+'.':'Nenhuma troca passou pelos dois critérios.'}</p>
  <details><summary>Examinar todas as ${a.total} alternativas</summary>${tabela(['Volta','Sai','Ganhos','Perdas','Saldo','Diferença','Proposta'],top.map(([x,y,g,p,v])=>[pad(x),pad(y),g,p,g-p,med(v),esc[0]===x&&esc[1]===y?'Sim':'—']))}</details></article>
- <article><h2>3. Recuperação e autocorreção</h2><p>Uma estratégia suspensa continua em teste. A recuperação exige 25 ou mais observações nas últimas 200 suspensões, vantagem padronizada acima de 1,25 e saldo na meta de ${h}+ igual ou maior que zero contra a 3.1. Cada concurso vale cinco pontos pela meta e mais um por atingir ${h-1}+. O maior índice elegível substitui a revisão.</p>
+ <article><h2>3. Recuperação e autocorreção da V3.2</h2><p>Uma estratégia suspensa continua em teste. A recuperação exige 25 ou mais observações nas últimas 200 suspensões, vantagem padronizada acima de 1,25 e saldo na meta de ${h}+ igual ou maior que zero contra a 3.1. Cada concurso vale cinco pontos pela meta e mais um por atingir ${h-1}+. O maior índice elegível substitui a revisão.</p>
  ${tabela(['Caminho','Suspenso','Observações','Saldo na meta','Vantagem','Elegível'],a.caminhos.map(m=>[m.nome,m.suspenso?'Sim':'Não',m.n,m.saldo,med(m.z),m.apto?'Sim':'Não']))}
- <p>${so?'O modelo recuperou '+so+' e usou os vetos desse caminho.':'Nenhum caminho suspenso passou pelo filtro. Vale a decisão da revisão.'} <b>Vetos finais · ${nums(a.vetos)}</b>.</p>
+ <p>${so?'A V3.2 recuperou '+so+' e usou os vetos desse caminho.':'Nenhum caminho suspenso passou pelo filtro. Vale a decisão da revisão.'}</p>
  <details><summary>O que cada caminho faz</summary><p>V3 usa uma grade equilibrada e penaliza a popularidade estimada. Sem suspensão mantém todos os previsores da V3 ativos. Base usa a ordem adaptativa. Local preenche só as vagas do corte. Consenso retira as mais votadas. Memória usa o risco aprendido. Resgate recupera metade dos vetos de Local. A V3.1 prefere a V3 e exige vantagem em ao menos três dos últimos quatro blocos de 50 concursos para trocar.</p><p>Saldos dos blocos da V3.1 · ${a.saldos}</p></details></article>
  <article><h2>4. Distribuição e duplicatas</h2>
  <p>${l.referencia} jogos do lote vieram da cartela padrão. ${l.jogos.length-l.referencia} são variações personalizadas. O gerador examinou ${l.tentativas} candidatos e rejeitou ${l.repetidos} repetições. O controle vale para este navegador e modalidade, enquanto o histórico for mantido.</p>
- <p>Para cada jogo adicional, o gerador compara 24 opções entre as dezenas permitidas. Minimiza o dobro da maior sobreposição com os jogos do lote mais o uso médio das dezenas, com ajuste pelo uso nos 15 lotes anteriores e pelo índice de risco. O custo menor orienta somente as variações. Gerar mais jogos não fornece resultados de treino.</p>
- <details><summary>Ver a origem de cada jogo</summary>${tabela(['Jogo','Origem','Maior sobreposição anterior','Custo'],l.passos.map((x,i)=>[pad(i+1),x.origem,x.max,med(x.custo)]))}</details></article>
- <article><div class="flex"><h2>5. Testes históricos</h2><button id="audit">Auditoria CSV</button></div>
- <p>Contagens de concursos com ao menos um bilhete na meta e de bilhetes por faixa exata. O teste usa ${q} jogos por concurso, somente com dados de dias anteriores. As previsões personalizadas não foram testadas nesta comparação. A base histórica foi explorada antes. A diferença observada não demonstra vantagem sobre o acaso.</p>
+ ${l.modelo?`<p>${m==='Acaso'?'As combinações são sorteadas uniformemente, com rejeição de repetições.':variacao?'Cada ampliação tenta manter o bilhete original. Nas variações, parte dele é preservada. Entre até 24 candidatos, o custo soma uso médio das dezenas, carga recente, o dobro da maior sobreposição e uma penalidade logarítmica pelas combinações simples comuns entre pares. Manter dezenas do bilhete de origem reduz o custo. Se essas opções se esgotarem, o gerador busca outras combinações inéditas permitidas.':'Os bilhetes padrão foram usados sem alterações.'} O custo é uma pontuação interna. A equivalência em apostas simples contabiliza todas as combinações pagas, inclusive as que podem aparecer em mais de um jogo. As gerações adicionais não treinam o modelo.</p>`:'<p>Lote anterior à seleção de modelos, mantido no histórico.</p>'}
+ <details><summary>Ver a origem de cada jogo</summary>${tabela(['Jogo','Origem','Preservadas','Maior sobreposição','Combinações comuns por pares','Custo'],l.passos.map((x,i)=>[pad(i+1),x.origem,x.preservadas??'—',x.max,x.duplicadas??'—',med(x.custo)]))}</details></article>
+ <article><div class="flex"><h2>5. Testes históricos</h2><button id="audit">Auditoria dos modelos</button></div>
+ <p>Contagens de concursos com ao menos um bilhete na meta e de bilhetes por faixa exata. O teste usa ${q} jogos de ${mega?6:15} dezenas por concurso, somente com dados de dias anteriores. As previsões personalizadas não foram testadas nesta comparação. A base histórica foi explorada antes. A diferença observada não demonstra vantagem sobre o acaso.</p>
  <p>${mega?'Concursos 1140 a 3099, sem o especial 3010. Final desde 2121. Viradas separadas.':'Concursos 31 a 3855. Final desde 2856.'} Revisão testa as trocas sem recuperação. Recuperação testa o retorno de caminhos sobre a 3.1.</p>
  ${['Completo','Inicial','Final','Viradas'].filter(g=>d.historico[g]).map(g=>{
  const t=d.historico[g],s=t['V3.2']
@@ -40,5 +47,5 @@ export function vincular(d,l){
    a.href=URL.createObjectURL(new Blob([JSON.stringify({lote:l,testes:d.historico},null,2)],{type:'application/json'}))
    a.download='oracle-'+d.modalidade+'-'+l.corte+'.json'; a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  }
- $('#audit').onclick=()=>csv('auditoria-'+d.modalidade,[['Concurso','Base até','Data','Grupo','Escolha','Vetos iniciais','Troca proposta (entra e sai)','Vetos finais','Falsos descartes','Suspensos','3.2','3.1','Local','Revisão','Recuperação','3.0','Acertos 3.2','Jogos 3.2','Sorteadas'],...d.auditoria.map(r=>[...r.slice(0,-1),r.at(-1).map(nums).join(' / '),nums(d.concursos[r[0]-1].jogo)])])
+ $('#audit').onclick=()=>csv('auditoria-'+d.modalidade,[['Concurso','Base até','Data','Grupo','Escolha 3.2','Vetos iniciais 3.2','Troca proposta 3.2 (entra e sai)','Vetos finais 3.2','Falsos descartes 3.2','Suspensos 3.2',...d.metodos,'Acertos 3.2','Jogos 3.2','Sorteadas'],...d.auditoria.map(r=>[...r.slice(0,-1),r.at(-1).map(nums).join(' / '),nums(d.concursos[r[0]-1].jogo)])])
 }

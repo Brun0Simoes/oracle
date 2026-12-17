@@ -2,11 +2,39 @@ from collections import defaultdict,Counter
 from .motor import Motor, CAMINHOS
 from v3.previsao import estimar, popularidade, blocos
 from v3.cenarios import referencia
+from v3.cartelas import mapear, moldes, validar
+from . import RAIZ
+import json
 from scipy.stats import binom
 from math import comb
 import numpy as np
 
-METODOS = ("V3.2","V3.1","Local","Revisão","Recuperação","V3")
+METODOS = ("V3.2","V3.1","Local","Revisão","Recuperação","V3","Cobertura",
+           "Sem suspensão","Base","Corte V3","Acaso V3","Consenso","Memória","Resgate",
+           "Livre","Sem memória","Bayes","Ridge residual","Rede neural","XGBoost","Athon",
+           "Adaptativo","Poda por erro","Genético","Recozimento","Popularidade","Condicional")
+
+
+def catalogo(p, mega):
+    """Resolver os vetos da política realmente executada, sem transferi-los entre modelos."""
+    efetivo = dict(p["escolhas"])
+    efetivo["V3.2"] = p["analise"]["metodo"]
+    efetivo["Recuperação"] = p["analise"]["recuperado"] or efetivo["V3.1"]
+    revisao = {x+1 for x in p["vetos"]["Local"]}
+    if p["analise"]["revisao"]:
+        volta, sai = p["analise"]["revisao"]
+        revisao.remove(volta)
+        revisao.add(sai)
+    saida = {}
+    for nome in METODOS:
+        metodo = efetivo.get(nome,nome)
+        vetos = sorted(revisao if metodo=="Revisão" else [x+1 for x in p["vetos"].get(metodo,[])])
+        jogos = p["jogos"][nome]
+        validar(jogos,mega)
+        if any(set(j).intersection(vetos) for j in jogos):
+            raise ValueError(f"Veto incompatível em {nome}")
+        saida[nome] = dict(metodo=metodo, vetos=vetos, jogos=jogos)
+    return saida
 
 
 def rodar(dados,mega):
@@ -17,11 +45,17 @@ def rodar(dados,mega):
     ini,limite,div=(1140,3099,2120) if mega else (31,3855,2855)
     stats=defaultdict(lambda:defaultdict(Counter))
     auditoria=[]
+    desenho = json.loads((RAIZ/"v32"/"grade.json").read_text(encoding="utf8"))
+    grade = moldes(True)["Equilibrada"] if mega else desenho["grade"]
     for bloco in blocos(dados):
         i=bloco[0]
         if i+1<ini:
             continue
         p=motor.decidir(pred[i],beta[i],i)
+        # Mediana das posições de seis previsores. Nenhum resultado do dia entra aqui.
+        posicoes=np.argsort(np.argsort(-pred[i,1:7],axis=1,kind="stable"),axis=1)
+        ordem=np.lexsort((np.arange(a.n),posicoes.mean(0),np.median(posicoes,axis=0)))
+        p["jogos"]["Cobertura"]=mapear(grade,ordem.tolist())
         if i==len(dados):
             break
         det=p["analise"]
@@ -63,9 +97,12 @@ def rodar(dados,mega):
         ac=referencia(mega,n,a.alvo)
         prob=(8 if mega else 10)*sum(comb(a.k,h)*comb(a.n-a.k,a.k-h)
                                      for h in range(a.alvo,a.k+1))/comb(a.n,a.k)
-        for c in tab.values():
-            c["cauda"]=float(binom.sf(c["meta"]-1,n,prob))
+        for metodo,c in tab.items():
+            # A grade condicional concentra prêmios. Não aplicar o teto de cobertura a ela.
+            if metodo!="Condicional":
+                c["cauda"]=float(binom.sf(c["meta"]-1,n,prob))
         tab["Acaso"]=dict(n=n,meta=ac["esperado_concursos"],faixa=np.quantile(ac["concursos"],[.025,.975]).tolist())
     return dict(analise=p["analise"], jogos=p["jogos"]["V3.2"], caminhos={m:p["jogos"][m] for m in CAMINHOS},
+                modelos=catalogo(p,mega), metodos=METODOS, cobertura=None if mega else desenho,
                 historico=stats, auditoria=auditoria, concursos=dados, corte=len(dados),
                 data=dados[-1]["data"], modalidade="mega" if mega else "lotofacil", versao="3.2")

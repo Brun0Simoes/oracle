@@ -5,6 +5,7 @@ export const nums=x=>x.map(pad).join(' ')||'Nenhuma'
 export const data=s=>new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'})
 export const tabela=(cab,linhas)=>'<div class="scroll"><table><thead><tr>'+cab.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+linhas.map(l=>'<tr>'+l.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 const simbolos={
+  table:'<rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 9h20M2 15h20M9 9v12"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   clover:[0,90,180,270].map(a=>'<path transform="rotate('+a+' 12 12)" fill="currentColor" stroke="none" d="M11 11H5a4 4 0 0 1-1-7 4 4 0 0 1 7 1Z"/>').join(''),
   chart:'<path d="M4 20v-7M10 20V3M16 20V8M22 20v-5"/>',
@@ -22,7 +23,7 @@ $('#wave').innerHTML='<defs><linearGradient id="w"><stop stop-color="#9d33fc" st
   return '<path d="M0 '+(170+a*80)+' C190 '+(-110+a*240)+' 205 '+(330-a*50)+' 370 '+(170-a*80)+' S500 '+(-120+450*a)+' 780 '+(195-220*a)+'" fill="none" stroke="url(#w)" stroke-width="1.15" opacity=".78"/>'
 }).join('')
 
-export function lotes(d,quantidade=0){
+export function lotes(d,quantidade=0,modelo='V3.2',k=d.jogos[0].length){
   return new Promise((resolve,reject)=>{
     const req=indexedDB.open('oracle-modelo',1)
     req.onupgradeneeded=()=>req.result.createObjectStore('lotes',{autoIncrement:true})
@@ -36,7 +37,7 @@ export function lotes(d,quantidade=0){
         try{
           saida=r.result.filter(x=>x.modalidade===d.modalidade)
           if(quantidade||!saida.length){
-            const lote=gerar(d,quantidade||d.jogos.length,saida)
+            const lote=gerar(d,quantidade||d.jogos.length,saida,Math.random,modelo,k)
             store.add(lote);saida.push(lote)
           }
         }catch(e){err=e;tx.abort()}

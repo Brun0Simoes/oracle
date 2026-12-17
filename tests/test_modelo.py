@@ -9,6 +9,32 @@ import numpy as np
 
 
 class Modelo(unittest.TestCase):
+    def test_tabela(self):
+        for mod,k,q in [("mega",6,8),("lotofacil",15,10)]:
+            d=json.loads((RAIZ/"site"/(mod+".json")).read_text(encoding="utf8"))
+            self.assertEqual(len(d["metodos"]),27)
+            self.assertEqual(set(d["metodos"]),set(d["modelos"]))
+            self.assertEqual(d["jogos"],d["modelos"]["V3.2"]["jogos"])
+            for i,m in enumerate(d["metodos"],10):
+                v=d["modelos"][m]
+                self.assertEqual(len(set(map(tuple,v["jogos"]))),q)
+                self.assertTrue(all(len(set(j))==k and not set(v["vetos"]).intersection(j) for j in v["jogos"]))
+                for g,h in d["historico"].items():
+                    rows=[r for r in d["auditoria"] if r[3]==g or (g=="Completo" and r[3]!="Viradas")]
+                    self.assertEqual(sum(r[i]>=k-2 for r in rows),h[m]["meta"])
+                    self.assertEqual(max(r[i] for r in rows),h[m]["melhor"])
+
+    def test_grade(self):
+        from v32.otimizar import universo,medir
+        from v3.cartelas import moldes
+        d=json.loads((RAIZ/"v32/grade.json").read_text(encoding="utf8"))
+        todos=universo()
+        self.assertEqual(len(todos),3268760)
+        self.assertEqual(medir(d["grade"],todos),d["melhor"])
+        self.assertEqual(medir(moldes(False)["Equilibrada"],todos),d["anterior"])
+        self.assertEqual(d["melhor"][2],d["anterior"][2])
+        self.assertGreater(d["melhor"][0],d["anterior"][0])
+
     def test_contingencia(self):
         for mega in (True, False):
             dados=carregar(mega)

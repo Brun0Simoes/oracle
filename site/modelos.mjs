@@ -1,0 +1,95 @@
+import {$,tabela,csv} from './base.mjs'
+import {estimar} from './gerador.mjs'
+
+export const descricao={
+  'V3.2':'Revisa as exclusões da troca local e pode recuperar um caminho suspenso.',
+  'V3.1':'Só muda a escolha da V3 se a alternativa mantiver vantagem em blocos de concursos anteriores.',
+  Local:'Troca local. Repõe as dezenas vetadas sem deslocar as outras posições dos bilhetes.',
+  Revisão:'Simula trocas a partir de Local e aplica a que passa nos critérios de risco e cobertura.',
+  Recuperação:'Parte da V3.1 e permite a volta de uma estratégia suspensa com saldo favorável.',
+  V3:'Ordena pela previsão com suspensão de modelos e desconto de popularidade estimada.',
+  Cobertura:'Combina pela mediana as posições de seis previsores. Distribui 48 dezenas distintas na Mega e usa uma grade de 25 otimizada na Lotofácil.',
+  'Sem suspensão':'Mantém ativos todos os previsores da V3, com o mesmo ajuste de popularidade.',
+  Base:'Distribui a classificação adaptativa em 48 dezenas na Mega ou 23 na Lotofácil, sem veto explícito.',
+  'Corte V3':'Retira as últimas dezenas de Athon e reorganiza os bilhetes pela ordem adaptativa.',
+  'Acaso V3':'Controle da V3. Sorteia apenas as exclusões e mantém a ordem adaptativa das demais dezenas.',
+  Consenso:'Prefere retirar as dezenas que receberam mais votos de exclusão dos seis classificadores.',
+  Memória:'Usa a frequência de erros em contextos parecidos para identificar exclusões menos arriscadas.',
+  Resgate:'Traz de volta metade das vetadas de Local, trocando as de maior risco por outras de menor risco.',
+  Livre:'Usa o caminho com o maior saldo recente, sem exigir estabilidade por bloco.',
+  'Sem memória':'Executa o seletor da V3.1 sem as opções Memória e Resgate.',
+  Bayes:'Suaviza frequências históricas em direção à taxa uniforme, com peso de 200 concursos.',
+  'Ridge residual':'Aplica uma regressão linear regularizada para corrigir os erros da frequência suavizada.',
+  'Rede neural':'Estima correções com uma rede de 16 neurônios treinada em resultados anteriores.',
+  XGBoost:'Usa árvores de decisão sequenciais para estimar os erros da frequência suavizada.',
+  Athon:'Combina as correções de três modelos conforme o desempenho passado em cada faixa de frequência.',
+  Adaptativo:'Ajusta os pesos dos previsores conforme o erro quadrático recente.',
+  'Poda por erro':'Suspende previsores que perderam repetidamente para a previsão uniforme.',
+  Genético:'Usa uma grade obtida por seleção, cruzamento e mutação de distribuições.',
+  Recozimento:'Usa uma grade otimizada por recozimento simulado para reduzir concentração.',
+  Popularidade:'Privilegia dezenas com menor popularidade estimada por ganhadores e arrecadação. Não aumenta a probabilidade individual.',
+  Condicional:'Concentra os jogos padrão em 10 dezenas na Mega ou 17 na Lotofácil. Sacrifica cobertura global.',
+  Acaso:'Sorteia jogos entre todas as dezenas disponíveis, sem preferência de modelo. A tabela mostra a média esperada.'
+}
+export const rotulo=m=>({V3:'V3.0',Local:'Troca local',Acaso:'Aleatório', 'Acaso V3':'Corte aleatório V3'}[m]||m)
+export const moeda=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+const format=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:2})
+const periodos={Completo:'Histórico completo',Final:'Trecho final',Inicial:'Trecho inicial',Viradas:'Mega da Virada'}
+export function configurar(d,preferencia){
+  const k=d.jogos[0].length
+  $('#modelo').replaceChildren(...[...d.metodos,'Acaso'].map(m=>new Option(rotulo(m),m)))
+  $('#dezenas').replaceChildren(...Array.from({length:21-k},(_,i)=>new Option(String(i+k),String(i+k))))
+  $('#modelo').value=preferencia?.modelo||'V3.2'
+  $('#dezenas').value=preferencia?.dezenas||k
+  $('#q').value=preferencia?.quantidade||d.jogos.length
+}
+export function resumo(d){
+  if(!d)return
+  const mod=d.modalidade,k=Number($('#dezenas').value),q=$('#q').valueAsNumber,m=$('#modelo').value
+  const e=estimar(mod,q,k), minimo=d.jogos[0].length
+  const aviso=$('#estimativa')
+  if(!Number.isInteger(q)||q<1||q>1000){aviso.textContent='Escolha de 1 a 1.000 jogos.';return}
+  aviso.innerHTML='<span>'+format(e.total)+(e.total===1?' aposta simples':' apostas simples equivalentes')+' · <strong>'+moeda(e.custo)+'</strong> estimados</span>'+
+    (k>minimo?'<span>'+moeda(e.custo/q)+' por jogo · '+e.simples+' combinações</span>':'')+
+    '<a href="https://loterias.caixa.gov.br/Paginas/'+(mod==='mega'?'Mega-Sena':'Lotofacil')+'.aspx" target="_blank" rel="noopener">Tabela CAIXA ↗</a>'
+  $('#explicacao').textContent=descricao[m]
+  $('#explicacao').title=descricao[m]
+}
+export function comparar(d,escolher){
+  const mega=d.modalidade==='mega',h=mega?4:13
+  const opt=Object.keys(periodos).filter(g=>d.historico[g]).map(g=>'<option value="'+g+'">'+periodos[g]+'</option>').join('')
+  $('#view').innerHTML=`<div class="detail"><article><div class="flex"><h2>Comparar e escolher</h2>
+    <div class="flex"><select id="periodo" aria-label="Período">${opt}</select>
+    <select id="ordenar" aria-label="Ordenar modelos"><option value="meta">Mais ${h}+</option><option value="aux">Mais ${mega?3:11}+</option><option value="altas">Mais ${h+1}+</option><option value="nome">Nome</option></select><button id="tabelaCSV">Baixar CSV</button></div></div>
+    <p id="escopo"></p><p>Toque no nome para selecionar. O sinal + indica concursos com pelo menos um acerto nessa faixa. As colunas sem + contam bilhetes exatos.</p>
+    <div id="comparativo"></div>
+    <p>Os modelos usam as mesmas datas de corte e podem gerar cartelas iguais. Os testes são retrospectivos. Examinar muitas alternativas favorece resultados altos por sorte.</p>
+    <details><summary>O que mudou com a opção Cobertura?</summary><p>${mega?'Na Mega são 48 dezenas distintas em oito bilhetes simples. Isso evita a repetição de dezenas entre bilhetes e preserva a cobertura máxima de quadra ou mais.':'Na Lotofácil, 65 grades foram comparadas com todos os 3.268.760 resultados possíveis, sem ajustar pelos sorteios reais. A nova grade cobre 2.564.780 resultados com 11+, contra 2.563.957 na grade equilibrada da V3. Há um resultado adicional com 12+ e os mesmos 48.760 com 13+.'}</p>
+    <p>Os jogos ampliados mantêm o bilhete de origem quando possível. O gerador penaliza combinações simples repetidas entre dois bilhetes. A quantidade equivalente usada no cálculo de custo inclui eventuais sobreposições.</p>
+    <a href="https://github.com/Brun0Simoes/oracle/blob/main/MODELOS.md">Pesquisa e metodologia ↗</a></details>
+    </article></div>`
+  const atualizar=()=>{
+    if(!$('#periodo'))return
+    const g=$('#periodo').value,t=d.historico[g],ord=$('#ordenar').value
+    const pontuar=x=>ord==='altas'?(t[x][h+1]||0)+(t[x][h+2]||0):t[x][ord]
+    const ids=d.metodos.slice().sort((a,b)=>ord==='nome'?rotulo(a).localeCompare(rotulo(b),'pt-BR'):pontuar(b)-pontuar(a))
+    const cab=['Modelo',h+'+',(mega?3:11)+'+',h,h+1,h+2,'Melhor','Como funciona']
+    const rows=ids.map(m=>[rotulo(m),t[m].meta,t[m].aux,...[h,h+1,h+2].map(i=>t[m][i]||0),t[m].melhor,descricao[m]])
+    rows.push(['Aleatório',format(t.Acaso.meta),'—','—','—','—','—',descricao.Acaso])
+    ids.push('Acaso')
+    $('#escopo').innerHTML=`<b>${format(t.Acaso.n)} concursos</b> · ${mega?'8 jogos de 6':'10 jogos de 15'} dezenas · ${mega?(g==='Viradas'?'edições 2009–2025':'Mega regular'):'Lotofácil'}. A faixa central de 95% das 100 mil simulações aleatórias foi de ${t.Acaso.faixa.join(' a ')} concursos com ${h}+.`
+    $('#comparativo').innerHTML=tabela(cab,rows.map(([nome,...cells],i)=>[
+      '<button class="usar" data-id="'+ids[i]+'" aria-pressed="'+(ids[i]===$('#modelo').value)+'">'+nome+' <span>↗</span></button>',...cells]))
+    for(const b of document.querySelectorAll('.usar'))b.onclick=()=>escolher(b.dataset.id)
+    $('#tabelaCSV').onclick=()=>csv('modelos-'+d.modalidade+'-'+g,[cab,...rows])
+  }
+  $('#periodo').onchange=$('#ordenar').onchange=atualizar
+  $('#modelo').addEventListener('change',atualizar,{signal:criarSinal()})
+  atualizar()
+}
+let controle
+function criarSinal(){
+  controle?.abort()
+  controle=new AbortController()
+  return controle.signal
+}

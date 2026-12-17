@@ -1,0 +1,83 @@
+/* Controles e comparação */
+.unicas{font-size:13px;margin-top:15px}.unicas b{color:var(--purple)}
+body[data-tela="modelos"] .hero :is(form,#explicacao,#estimativa){display:none}
+body[data-tela="modelos"] #base{margin-bottom:0}
+body[data-tela="modelos"] .hero{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px}
+body[data-tela="modelos"] .hero #base{margin:0}
+body[data-tela="modelos"] #wave{width:35%;opacity:.4}
+body[data-tela="modelos"] .detail article{padding-top:16px}
+.hero{padding:20px 26px}
+.hero #wave{opacity:.64;width:50%}
+.hero form{align-items:end;display:grid;grid-template-columns:minmax(195px,255px) max-content 165px max-content;gap:17px}
+.campo{min-width:0;display:grid;gap:6px}
+.campo>div:first-child{display:flex;align-items:baseline;justify-content:space-between}
+.campo label{font-size:14px;margin:0}
+.escolha a{color:#efe3ff;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.campo select{background:white;color:var(--ink);font:650 16px Inter,Arial,sans-serif;width:100%;height:45px;border:1px solid white;padding:0 10px;border-radius:9px;cursor:pointer}
+.campo .step:after{display:none}
+#go{margin:0}
+#base{margin:9px 0 14px;font-size:14px}
+.estimativa,#explicacao{position:relative;font-size:13px;color:#eee6ff}
+.estimativa{margin-top:14px;display:flex;gap:6px 16px;flex-wrap:wrap}
+.estimativa a{color:white;text-decoration:underline;text-underline-offset:3px}
+.estimativa strong{color:white;font-weight:750}
+#explicacao{margin-top:4px;max-width:680px}
+.head small{display:block;margin-top:2px;font-weight:580}
+#comparativo .scroll{max-height:min(82vh,760px);border-radius:10px;border:1px solid var(--line)}
+#comparativo th{z-index:2}
+#comparativo td:first-child,#comparativo th:first-child{position:sticky;left:0;background:white;z-index:1}
+#comparativo th:first-child{background:#f7f4ff;z-index:3}
+#comparativo td:last-child{white-space:normal;min-width:290px;color:var(--muted);font-size:13px;line-height:1.4}
+#comparativo td:nth-child(2){color:var(--purple);font-weight:750}
+#comparativo tbody tr:has([aria-pressed=true]) td{background:#f5efff}
+.usar{width:100%;text-align:left;justify-content:space-between;font-weight:650;font-size:14px;gap:14px}
+.usar[aria-pressed=true],.usar:hover{background:var(--purple);color:white;border-color:var(--purple)}
+.usar span{font-size:16px}
+#tabelaCSV{font-size:14px}
+.detail .flex select{background:white;color:var(--ink);max-width:100%;font-size:14px}
+.ampliada .balls{display:flex;flex-wrap:wrap;gap:6px;max-width:460px;margin:auto}
+.ampliada .ball{width:30px;font-size:14px}
+.ampliada .row{padding:10px 0}
+@media(max-width:1050px){
+ .bar nav{gap:10px}.bar nav a{font-size:14px}
+ .hero form{grid-template-columns:minmax(180px,235px) max-content 155px 155px;gap:12px}
+ #go{padding:0 13px}
+}
+@media(max-width:840px){
+ .hero form{grid-template-columns:1fr 1fr;gap:12px}
+ .hero .step{justify-content:space-between}
+ .hero #wave{opacity:.38;right:-10%}
+ .hero{padding:18px}
+ .campo input{flex:1;min-width:0}
+ .campo select{font-size:15px}
+}
+@media(max-width:590px){
+ #comparativo .scroll{max-height:72vh}
+ #periodo,#ordenar,#tabelaCSV{font-size:12px}
+ .detail #tabelaCSV{padding:6px}
+ body[data-tela="modelos"] .detail .flex{gap:6px}
+ body[data-tela="modelos"] .detail .flex>.flex{width:100%}
+ body[data-tela="modelos"] .detail p{font-size:12px}
+ .hero{padding:14px}
+ .hero form{grid-template-columns:1fr 1.1fr;gap:10px}
+ .campo label,.escolha a{font-size:12px;grid-column:auto}
+ .escolha,#go{grid-column:span 2}
+ .campo{gap:4px}
+ .campo select{height:39px}
+ .estimativa,#explicacao{font-size:12px}
+ #explicacao{margin-top:6px}
+ #base{font-size:12px}
+ .bar nav{gap:0}
+ .bar nav a{font-size:12px;padding:0 3px;gap:4px}
+ .bar nav svg{width:14px}
+ #comparativo td,#comparativo th{padding:8px;font-size:12px}
+ #comparativo .usar{font-size:12px;padding:6px;gap:6px}
+ #comparativo td:last-child{min-width:215px}
+ #comparativo td:first-child{box-shadow:2px 0 4px #4026500e}
+ .ampliada .balls{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+ .ampliada .ball{width:clamp(23px,7vw,30px);font-size:12px}
+ .head small{font-size:11px}
+ .actions button{padding:5px}
+ #lote{max-width:48vw}
+}
+@media(max-width:370px){.bar nav svg{display:none}.campo label{font-size:11px}.actions #copy{display:none}}

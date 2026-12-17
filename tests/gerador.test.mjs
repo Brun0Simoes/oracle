@@ -1,8 +1,38 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {gerar,chave} from '../site/gerador.mjs'
+import {gerar,chave,estimar,cobertura} from '../site/gerador.mjs'
+test('União de três jogos ampliados com a mesma combinação central',()=>{
+ const jogos=[7,8,9].map(x=>[1,2,3,4,5,6,x])
+ assert.equal(cobertura(jogos,6),19)
+ assert.equal(cobertura(Array(13).fill(jogos[0]),6),null)
+})
 for(const mod of ['mega','lotofacil']){
+ test('Todos os modelos e tamanhos de '+mod,()=>{
+  const d=JSON.parse(readFileSync('site/'+mod+'.json'))
+  let seed=11
+  const rng=()=>((seed=seed*16807%2147483647)/2147483647)
+  const n=d.jogos.length,base=mod==='mega'?6:15
+  for(const m of [...d.metodos,'Acaso']){
+    const ref=d.modelos[m]
+    for(let k=base;k<=20;k++){
+      const lote=gerar(d,n,[],rng,m,k)
+      assert.equal(lote.modelo,m)
+      assert.equal(lote.jogos.length,n)
+      assert.equal(new Set(lote.jogos.map(chave)).size,n)
+      if(k===base&&ref)assert.deepEqual(lote.jogos,ref.jogos)
+      for(const [i,j] of lote.jogos.entries()){
+        assert.equal(j.length,k)
+        assert.equal(new Set(j).size,k)
+        assert(j.every(x=>x>=1&&x<=(mod==='mega'?60:25)))
+        assert(!j.some(x=>lote.analise.vetos.includes(x)))
+        if(ref)assert(ref.jogos[i].every(x=>j.includes(x)))
+      }
+    }
+  }
+  for(const k of [base-1,21,NaN,base+.5])assert.throws(()=>gerar(d,n,[],rng,'V3.2',k))
+  assert.throws(()=>gerar(d,n,[],rng,'Inválido',base))
+ })
  test('Histórico e 2.000 variações de '+mod,()=>{
   const d=JSON.parse(readFileSync('site/'+mod+'.json'))
   let seed=24
@@ -23,3 +53,17 @@ for(const mod of ['mega','lotofacil']){
   for(const n of [0,-1,1.5,1001,NaN])assert.throws(()=>gerar(d,n))
  })
 }
+test('Custos e esgotamento de combinações com veto',()=>{
+ assert.equal(estimar('mega',1,6).custo,6)
+ assert.equal(estimar('mega',7,8).custo,1176)
+ assert.equal(estimar('mega',1,20).custo,232560)
+ assert.equal(estimar('lotofacil',1,15).custo,3.5)
+ assert.equal(estimar('lotofacil',1,20).custo,54264)
+ const d=JSON.parse(readFileSync('site/lotofacil.json'))
+ let seed=42
+ const rng=()=>((seed=seed*16807%2147483647)/2147483647)
+ const primeiro=gerar(d,1000,[],rng,'Local',20)
+ assert.throws(()=>gerar(d,772,[primeiro],rng,'Local',20),/771/)
+ const segundo=gerar(d,771,[primeiro],rng,'Local',20)
+ assert.equal(new Set([...primeiro.jogos,...segundo.jogos].map(chave)).size,1771)
+})
