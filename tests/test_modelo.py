@@ -9,10 +9,32 @@ import numpy as np
 
 
 class Modelo(unittest.TestCase):
+    def test_calibracao(self):
+        from v32.extensoes import Extensoes
+        for mega in (False,True):
+            e=Extensoes(mega)
+            e.faixas=np.tile(np.arange(e.n)*5//e.n,(6,1))
+            y=np.zeros(e.n)
+            y[:e.k]=1
+            e.aprender(y)
+            self.assertTrue(np.allclose(e.desvios.sum(1),0))
+            self.assertTrue(np.allclose(e.amostras,e.n/5))
+            self.assertTrue((e.desvios[:,0]>0).all())
+            self.assertTrue((e.desvios[:,-1]<0).all())
+            d=json.loads((RAIZ/"site"/("mega.json" if mega else "lotofacil.json")).read_text(encoding="utf8"))
+            for k,cartela in d["ampliadas"].items():
+                for j,base in zip(cartela,d["modelos"]["V3.3"]["jogos"],strict=True):
+                    self.assertEqual(len(set(j)),int(k))
+                    self.assertTrue(set(base)<=set(j))
+                self.assertTrue(all(len(set(a)&set(b))<=(5 if mega else 16 if int(k)==20 else 14)
+                                    for a,b in combinations(cartela,2)))
+
     def test_tabela(self):
         for mod,k,q in [("mega",6,8),("lotofacil",15,10)]:
             d=json.loads((RAIZ/"site"/(mod+".json")).read_text(encoding="utf8"))
-            self.assertEqual(len(d["metodos"]),27)
+            from v32.execucao import metodos
+            self.assertEqual(tuple(d["metodos"]),metodos(mod=="mega"))
+            self.assertEqual(len(d["metodos"]),38 if mod=="mega" else 51)
             self.assertEqual(set(d["metodos"]),set(d["modelos"]))
             self.assertEqual(d["jogos"],d["modelos"]["V3.2"]["jogos"])
             for i,m in enumerate(d["metodos"],10):

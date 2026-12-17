@@ -77,6 +77,12 @@ export function gerar(d,quantidade,historico=[],rng=Math.random,modelo='V3.2',k=
     const r=avaliar(j,modelo,j)
     if(r){incluir(r);referencia++}
   }
+  const blocos=modelo==='V3.3'&&k>minimo
+  if(blocos)for(const [i,j] of d.ampliadas[k].entries()){
+    if(jogos.length===quantidade)break
+    const r=avaliar(j,'V3.3 · blocos',ref.jogos[i])
+    if(r)incluir(r)
+  }
   const reserva=enumerar(permitidas,k)
   function amostra(lista,n){
     const arr=lista.slice()
@@ -118,5 +124,6 @@ export function gerar(d,quantidade,historico=[],rng=Math.random,modelo='V3.2',k=
   return {jogos,passos,repetidos,tentativas,referencia,corte:d.corte,modalidade:d.modalidade,
     data:d.data,instante:new Date().toISOString(),analise:a,confirmacao:d.confirmacao,modelo,
     dezenas:k,estimativa:estimar(d.modalidade,quantidade,k),originais:ref.jogos,
+    calibracao:['V3.3','Calibração'].includes(modelo)?d.calibracao:undefined,
     distintas:cobertura(jogos,minimo)}
 }

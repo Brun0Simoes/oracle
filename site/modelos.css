@@ -1,4 +1,6 @@
 /* Controles e comparação */
+.busca{display:flex;align-items:center;gap:12px;margin:14px 0;font-size:13px;color:var(--muted)}
+#buscar{border:1px solid #cec1ea;width:min(55%,260px);padding:9px 12px;border-radius:9px;color:var(--ink);background:white;font:inherit}
 .unicas{font-size:13px;margin-top:15px}.unicas b{color:var(--purple)}
 body[data-tela="modelos"] .hero :is(form,#explicacao,#estimativa){display:none}
 body[data-tela="modelos"] #base{margin-bottom:0}

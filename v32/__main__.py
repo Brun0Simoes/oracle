@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from . import RAIZ
 from .dados import carregar, atualizar, validar, espelho
-from .execucao import rodar
+from .execucao import rodar,metodos
 
 
 def sincronizar(destino, nome, online=True, forcar=False):
@@ -29,7 +29,7 @@ def sincronizar(destino, nome, online=True, forcar=False):
             except Exception as outro:
                 print(nome,"última base preservada",type(outro).__name__,outro,flush=True)
                 status="falha"
-    if forcar or not antigo or not antigo.get("modelos") or len(dados)!=antigo["corte"]:
+    if forcar or not antigo or tuple(antigo.get("metodos",()))!=metodos(mega) or len(dados)!=antigo["corte"]:
         resultado=rodar(dados,mega)
     else:
         resultado=antigo

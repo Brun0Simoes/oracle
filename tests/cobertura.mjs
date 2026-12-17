@@ -39,6 +39,7 @@ for(const mod of ['mega','lotofacil']){
       const b=cobertura(gerar(d,n,[],rng(),'V3.2',k).jogos,base)
       referencia+=a;otimizado+=b;ganhou+=Number(b>a);perdeu+=Number(a>b)
     }
-    console.log(mod,d.corte,n,k,n*combinacoes(k,base),referencia/200,otimizado/200,ganhou,perdeu)
+    const v33=gerar(d,n,[],Math.random,'V3.3',k).distintas
+    console.log(mod,d.corte,n,k,n*combinacoes(k,base),referencia/200,otimizado/200,ganhou,perdeu,'V3.3',v33)
   }
 }

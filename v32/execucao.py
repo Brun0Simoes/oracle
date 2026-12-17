@@ -4,6 +4,7 @@ from v3.previsao import estimar, popularidade, blocos
 from v3.cenarios import referencia
 from v3.cartelas import mapear, moldes, validar
 from . import RAIZ
+from .extensoes import Extensoes, MEGA, LOTO
 import json
 from scipy.stats import binom
 from math import comb
@@ -13,6 +14,11 @@ METODOS = ("V3.2","V3.1","Local","Revisão","Recuperação","V3","Cobertura",
            "Sem suspensão","Base","Corte V3","Acaso V3","Consenso","Memória","Resgate",
            "Livre","Sem memória","Bayes","Ridge residual","Rede neural","XGBoost","Athon",
            "Adaptativo","Poda por erro","Genético","Recozimento","Popularidade","Condicional")
+
+
+def metodos(mega):
+    return ("V3.3","Calibração",*METODOS,"Equilibrada","Uniforme","V3 sem popularidade",
+            *(MEGA if mega else LOTO))
 
 
 def catalogo(p, mega):
@@ -26,7 +32,7 @@ def catalogo(p, mega):
         revisao.remove(volta)
         revisao.add(sai)
     saida = {}
-    for nome in METODOS:
+    for nome in metodos(mega):
         metodo = efetivo.get(nome,nome)
         vetos = sorted(revisao if metodo=="Revisão" else [x+1 for x in p["vetos"].get(metodo,[])])
         jogos = p["jogos"][nome]
@@ -39,6 +45,8 @@ def catalogo(p, mega):
 
 def rodar(dados,mega):
     motor=Motor(mega)
+    extra=Extensoes(mega)
+    nomes=metodos(mega)
     a=motor.a
     pred,y,_=estimar(dados,a.n,a.k,200 if mega else 30)
     beta,_=popularidade(dados,y)
@@ -50,17 +58,22 @@ def rodar(dados,mega):
     for bloco in blocos(dados):
         i=bloco[0]
         if i+1<ini:
+            for j in bloco:
+                extra.h.incluir(j+1,dados[j]["jogo"])
             continue
         p=motor.decidir(pred[i],beta[i],i)
         # Mediana das posições de seis previsores. Nenhum resultado do dia entra aqui.
         posicoes=np.argsort(np.argsort(-pred[i,1:7],axis=1,kind="stable"),axis=1)
         ordem=np.lexsort((np.arange(a.n),posicoes.mean(0),np.median(posicoes,axis=0)))
         p["jogos"]["Cobertura"]=mapear(grade,ordem.tolist())
+        p["jogos"].update(extra.prever(posicoes,grade,ordem.tolist()))
         if i==len(dados):
             break
         det=p["analise"]
         for j in bloco:
             r=dados[j]
+            extra.h.incluir(j+1,r["jogo"])
+            extra.aprender(y[j])
             if r["grupo"]=="Especial":
                 continue
             if dados[i-1]["data"]>=r["data"]:
@@ -71,7 +84,7 @@ def rodar(dados,mega):
             if j<limite:
                 grupos=["Viradas"] if r["grupo"]=="Virada" else ["Completo","Inicial" if j+1<=div else "Final"]
                 for g in grupos:
-                    for m in METODOS:
+                    for m in nomes:
                         c=stats[g][m]
                         c.update(pontos[m])
                         c["n"]+=1
@@ -90,7 +103,7 @@ def rodar(dados,mega):
                         c["suspensas"]+=any(mx[b]>=a.alvo for b in p["suspensos"]) and mx[m]<a.alvo
                 auditoria.append([j+1,i,r["data"],grupos[-1],det["metodo"],det["iniciais"],det["revisao"],
                                  det["vetos"],sorted(s.intersection(det["vetos"])),p["suspensos"],
-                                 *[mx[m] for m in METODOS],pontos["V3.2"],p["jogos"]["V3.2"]])
+                                 *[mx[m] for m in nomes],pontos["V3.2"],p["jogos"]["V3.2"]])
             motor.observar(p,y[j],mx)
     for g,tab in stats.items():
         n=tab["V3.2"]["n"]
@@ -99,10 +112,11 @@ def rodar(dados,mega):
                                      for h in range(a.alvo,a.k+1))/comb(a.n,a.k)
         for metodo,c in tab.items():
             # A grade condicional concentra prêmios. Não aplicar o teto de cobertura a ela.
-            if metodo!="Condicional":
+            if metodo in METODOS and metodo!="Condicional":
                 c["cauda"]=float(binom.sf(c["meta"]-1,n,prob))
         tab["Acaso"]=dict(n=n,meta=ac["esperado_concursos"],faixa=np.quantile(ac["concursos"],[.025,.975]).tolist())
     return dict(analise=p["analise"], jogos=p["jogos"]["V3.2"], caminhos={m:p["jogos"][m] for m in CAMINHOS},
-                modelos=catalogo(p,mega), metodos=METODOS, cobertura=None if mega else desenho,
+                modelos=catalogo(p,mega), metodos=nomes, cobertura=None if mega else desenho,
+                calibracao=extra.ajuste, ampliadas={k:mapear(g,extra.ordem) for k,g in extra.moldes.items()},
                 historico=stats, auditoria=auditoria, concursos=dados, corte=len(dados),
                 data=dados[-1]["data"], modalidade="mega" if mega else "lotofacil", versao="3.2")

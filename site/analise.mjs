@@ -13,6 +13,12 @@ export function analise(d,l){
  <p><b>${nome}</b> · ${l.jogos.length} jogos de ${l.jogos[0].length} dezenas${txtCusto} · ${data(l.instante)} · Base ${l.corte}.</p>
  <p>${descricao[m]} Caminho aplicado <b>${rotulo(a.metodo)}</b>. Vetos do lote <b>${nums(a.vetos)}</b>.</p>
  ${l.originais?.length?'<details><summary>Cartela original do modelo</summary>'+tabela(['Jogo','Dezenas'],l.originais.map((j,i)=>[pad(i+1),nums(j)]))+'</details>':''}
+ ${l.calibracao?`<details open><summary>Calibração das posições</summary>
+ <p>Da esquerda para a direita, cada faixa reúne 20% das dezenas, começando pelas primeiras no ranking. Os números são desvios em pontos percentuais em relação à taxa uniforme. Cada novo concurso reduz o peso dos anteriores em 0,5%. A estimativa inclui o equivalente a 100 concursos uniformes para reduzir oscilações.</p>
+ ${tabela(['Previsor','1ª','2ª','3ª','4ª','5ª'],l.calibracao.desvios.map((r,i)=>[['Bayes','Ridge residual','Rede neural','XGBoost','Athon','Adaptativo'][i],...r.map(x=>med(x*100))]))}
+ <p>A nota combina 80% da média dos desvios com 20% do consenso das posições ajustado à escala dos desvios. A nota serve para ordenar as dezenas e não representa uma chance de acerto.</p>
+ <p>Ordem aplicada · ${nums(l.calibracao.ordem)}</p>
+ ${m==='V3.3'?'<p>A V3.3 usa blocos predefinidos para os primeiros jogos de cada tamanho. Se houver repetição com o histórico ou sobrarem jogos a preencher, o gerador busca variações.</p>':''}</details>`:''}
  ${espelho}
  <p>A comparação lê todos os concursos anteriores da modalidade${mega?', incluindo os regulares da Mega-Sena. A Mega da Virada é avaliada à parte':''}. Compara frequência suavizada, regressão, rede neural, XGBoost, combinação de correções e média adaptativa. Os pesos mudam conforme o erro dos modelos após cada resultado confirmado.</p></article>
  <article><h2>1. Quais dezenas poderiam ter sido descartadas por engano?</h2>

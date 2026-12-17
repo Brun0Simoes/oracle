@@ -12,6 +12,8 @@ Cada modelo usa a mesma quantidade de jogos por concurso, oito na Mega e dez na 
 
 | Modelo | Mega 4+ | Final 4+ | Viradas máx. | Loto 13+ | Final 13+ | Loto 11+ |
 |---|---:|---:|---:|---:|---:|---:|
+| V3.3 | 12 | 8 | 3 | 54 | 8 | 2971 |
+| Calibração | 6 | 4 | 3 | 56 | 9 | 2992 |
 | V3.2 | 6 | 2 | 3 | 71 | 15 | 2595 |
 | V3.1 | 9 | 6 | 3 | 59 | 12 | 2923 |
 | Troca local | 6 | 2 | 3 | 75 | 17 | 2602 |
@@ -39,13 +41,57 @@ Cada modelo usa a mesma quantidade de jogos por concurso, oito na Mega e dez na 
 | Recozimento | 6 | 3 | 3 | 61 | 14 | 2905 |
 | Popularidade | 5 | 4 | 3 | 45 | 8 | 2512 |
 | Condicional | 4 | 0 | 3 | 50 | 12 | 1381 |
+| Equilibrada | 6 | 2 | 3 | 60 | 15 | 3017 |
+| Uniforme | 5 | 2 | 3 | 63 | 19 | 2599 |
+| V3 sem popularidade | 7 | 3 | 3 | 50 | 11 | 2974 |
+| Duas bases | 6 | 3 | 3 | — | — | — |
+| Rodízio | 6 | 2 | 3 | — | — | — |
+| Ampla | 9 | 6 | 3 | — | — | — |
+| Duplas | 9 | 1 | 3 | — | — | — |
+| Base 24 | 9 | 5 | 3 | — | — | — |
+| Base 12 | 10 | 3 | 3 | — | — | — |
+| Histórico e 30 | — | — | — | 55 | 14 | 2806 |
+| Frequência e atraso | — | — | — | 56 | 19 | 2764 |
+| Amostra fixa | — | — | — | 73 | 21 | 2613 |
+| Rodízio histórico | — | — | — | 47 | 12 | 2856 |
+| Rodízio 7/5/3 | — | — | — | 54 | 14 | 2802 |
+| Grade 25 | — | — | — | 61 | 16 | 2716 |
+| Duplas 25 | — | — | — | 59 | 16 | 2742 |
+| Base 23 | — | — | — | 57 | 14 | 2490 |
+| Base 20 | — | — | — | 52 | 14 | 1948 |
+| Base 18 | — | — | — | 56 | 19 | 1469 |
+| Grade 9 + Base 1 | — | — | — | 66 | 21 | 2716 |
+| Grade 8 + Base 2 | — | — | — | 67 | 22 | 2654 |
+| Grade 7 + Base 3 | — | — | — | 56 | 15 | 2628 |
+| Grade 6 + Base 4 | — | — | — | 64 | 17 | 2588 |
+| Grade 5 + Base 5 | — | — | — | 64 | 19 | 2544 |
+| Grade 4 + Base 6 | — | — | — | 70 | 26 | 2401 |
+| Grade 3 + Base 7 | — | — | — | 68 | 23 | 2273 |
+| Grade 2 + Base 8 | — | — | — | 64 | 22 | 2070 |
+| Grade 1 + Base 9 | — | — | — | 58 | 20 | 1810 |
 | Média aleatória | 6,75 | 3,38 | — | 56,68 | 14,82 | — |
 
 O corte aleatório V3 usa uma seleção casual de exclusões sobre uma ordem adaptativa. A média aleatória considera cartelas inteiras sorteadas sem bilhetes repetidos. As faixas centrais de 95% em 100 mil séries foram 2–12 na Mega regular e 42–72 na Lotofácil. O painel permite consultar também bilhetes de pontuação exata e baixar os máximos por concurso.
 
 ### O que dá para concluir
 
-A liderança muda por período. Na Lotofácil, Troca local atingiu 75 vezes a meta no histórico completo e 17 no trecho final. Bayes atingiu 63 e 24. A V3.1 conseguiu seis quadras na metade final da Mega. Nenhum método atingiu quatro pontos nas Viradas. As 27 tentativas compartilham dados, e o período final já foi examinado. Escolher o maior total depois do teste introduz viés. A comparação serve para acompanhamento prospectivo. As técnicas de [validação com origem móvel](https://otexts.com/fpp3/tscv.html) e o estudo de [White sobre seleção entre muitas alternativas](https://users.ssc.wisc.edu/~behansen/718/White2000.pdf) orientam essa interpretação.
+A liderança muda por período. Na Lotofácil, Troca local atingiu 75 vezes a meta no histórico completo e 17 no trecho final. Bayes atingiu 63 e 24. A mistura Grade 4 + Base 6 atingiu 70 e 26. A V3.1 conseguiu seis quadras na metade final da Mega. Nenhum método atingiu quatro pontos nas Viradas. As estratégias compartilham dados, e o período final já foi examinado. Escolher o maior total depois do teste introduz viés. A comparação serve para acompanhamento prospectivo. As técnicas de [validação com origem móvel](https://otexts.com/fpp3/tscv.html) e o estudo de [White sobre seleção entre muitas alternativas](https://users.ssc.wisc.edu/~behansen/718/White2000.pdf) orientam essa interpretação.
+
+## V3.3 e Calibração
+
+Na Mega, a V3.3 e o Corte aleatório V3 empataram em 12 concursos com 4+ acertos. As 12 premiações simuladas da V3.3 foram quadras. A V3.2 registrou cinco quadras e uma quina. Na Lotofácil, a V3.3 teve 50 bilhetes de 13 e quatro de 14, contra 70 de 13 e um de 14 da V3.2. Nenhum dos dois chegou a 15. Mais quadras ou mais bilhetes de 14 em uma amostra não demonstram maior rentabilidade. A V3.2 continua como padrão.
+
+O [calibrador](v32/extensoes.py) usa as posições dadas por Bayes, Ridge residual, Rede neural, XGBoost, Athon e Adaptativo. Cada classificação é dividida em cinco grupos de igual tamanho. Após cada resultado, para cada grupo são acumuladas as presenças observadas menos as esperadas pela taxa uniforme. A memória anterior recebe peso 0,995. A soma é dividida pelas observações ponderadas mais o equivalente a 100 concursos neutros. Na primeira avaliação o histórico de calibração está vazio. Concursos do mesmo dia compartilham a previsão.
+
+A nota de cada dezena usa 80% da média dos seis desvios e 20% da posição média convertida para a escala de +1 a −1, multiplicada pelo desvio padrão das médias. O desempate usa a posição média e depois a dezena. A opção Calibração mantém a grade de Cobertura. A V3.3 aplica a mesma ordem a [blocos construídos sem consultar os resultados](v32/blocos.py). A aba Análise mostra a tabela por faixa e a classificação de cada lote salvo.
+
+### Com mais dezenas por jogo
+
+A V3.3 conserva as dezenas do bilhete simples no primeiro lote de cada tamanho quando não há conflito com o histórico. Para a Mega, 40 dezenas ocupam três bilhetes cada e 20 ocupam dois, no tamanho máximo. Cada par de jogos compartilha cinco dezenas. As versões menores usam subconjuntos, logo nunca repetem um grupo de seis. Para a Lotofácil, dez grupos de seis exclusões se intersectam em um elemento por par. Isso limita a interseção dos jogos de 19 a 14 dezenas. Com 20, cada jogo omite uma linha ou coluna de uma matriz 5 × 5. Há 20 pares com 15 dezenas em comum e 25 com 16. Nenhum trio compartilha 15, logo são 20 + 25 × 16 = 420 combinações repetidas. Jogos extras e substituições de bilhetes já salvos podem alterar essa cobertura.
+
+### Estratégias anteriores
+
+As linhas com travessão não têm resultado naquela modalidade ou métrica. A [Lotofácil](v32/classicos_loto.py) inclui os dois métodos originais, o controle fixo, os rodízios, Grade 25, Duplas 25 e as bases 23, 20 e 18. As nove misturas preservam os índices escolhidos entre 184.756 subconjuntos de dez bilhetes, por cobertura de 13+ e depois 14+. A [Mega](v32/classicos_mega.py) recupera os agrupamentos com uma adaptação. Duas bases usa quatro jogos por frequência e quatro por consenso. Ela substitui a antiga referência local na formação das listas. Por isso os resultados desses agrupamentos foram recalculados e podem diferir dos relatórios antigos.
 
 ## Experimento de cobertura
 
@@ -66,18 +112,18 @@ O ganho de 11+ equivale a aproximadamente 0,025 ponto percentual. A nova grade n
 
 A [Mega-Sena](https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx) permite 6–20 dezenas e a [Lotofácil](https://loterias.caixa.gov.br/Paginas/Lotofacil.aspx) permite 15–20. O custo é o número de bilhetes multiplicado pelo número de subconjuntos simples de cada um e pelo preço unitário de referência (R$ 6,00 e R$ 3,50, respectivamente). Os preços foram consultados em 17/12/2026. Confirme o preço oficial antes de apostar.
 
-O primeiro ciclo tenta conservar as dezenas do bilhete de origem. As variações seguintes preservam parcialmente uma âncora do modelo escolhido e respeitam seus vetos. O gerador minimiza uma pontuação com a maior interseção anterior, o uso médio no lote, a carga dos últimos 15 lotes e o logaritmo na base dois de um mais a soma das combinações simples compartilhadas com cada bilhete anterior. Preservar a âncora reduz a pontuação. Em caso de esgotamento, o gerador busca combinações inéditas no conjunto permitido. Escolhas aleatórias são um controle sem otimização.
+Na ampliação comum, o primeiro ciclo tenta conservar as dezenas do bilhete de origem. As variações seguintes preservam parcialmente uma âncora do modelo escolhido e respeitam seus vetos. O gerador minimiza uma pontuação com a maior interseção anterior, o uso médio no lote, a carga dos últimos 15 lotes e o logaritmo na base dois de um mais a soma das combinações simples compartilhadas com cada bilhete anterior. Preservar a âncora reduz a pontuação. Em caso de esgotamento, o gerador busca combinações inéditas no conjunto permitido. Escolhas aleatórias são um controle sem otimização.
 
-Em lotes ampliados de até 12 jogos o painel mede a união exata por inclusão-exclusão. A comparação abaixo usa 200 sementes fixas e as mesmas cartelas de origem V3.2, sem histórico pessoal, com corte 3099 da Mega e 3856 da Lotofácil. Cada célula das duas últimas colunas é uma média de combinações simples distintas. A referência completa as mesmas dezenas originais uniformemente, mantendo os vetos e evitando jogos idênticos.
+Em lotes ampliados de até 12 jogos o painel mede a união exata por inclusão-exclusão. A comparação abaixo usa 200 sementes fixas e as mesmas cartelas de origem V3.2, sem histórico pessoal, com corte 3099 da Mega e 3856 da Lotofácil. A ampliação aleatória e a otimizada da V3.2 são médias de combinações simples distintas. A coluna V3.3 usa a grade fixa própria e mostra sua contagem exata. A referência completa as mesmas dezenas originais uniformemente, mantendo os vetos e evitando jogos idênticos.
 
-| Lote | Simples pagas | Ampliação aleatória | Ampliação otimizada |
-|---|---:|---:|---:|
-| Mega 8 × 8 | 224 | 224 | 224 |
-| Mega 8 × 12 | 7.392 | 7.391,83 | 7.392 |
-| Mega 8 × 20 | 310.080 | 308.930,55 | 309.865,81 |
-| Lotofácil 10 × 16 | 160 | 160 | 160 |
-| Lotofácil 10 × 18 | 8.160 | 8.145,82 | 8.158,67 |
-| Lotofácil 10 × 20 | 155.040 | 138.075,43 | 144.110,08 |
+| Lote | Simples pagas | Ampliação aleatória | V3.2 otimizada | V3.3 |
+|---|---:|---:|---:|---:|
+| Mega 8 × 8 | 224 | 224 | 224 | 224 |
+| Mega 8 × 12 | 7.392 | 7.391,83 | 7.392 | 7.392 |
+| Mega 8 × 20 | 310.080 | 308.930,55 | 309.865,81 | 310.080 |
+| Lotofácil 10 × 16 | 160 | 160 | 160 | 160 |
+| Lotofácil 10 × 18 | 8.160 | 8.145,82 | 8.158,67 | 8.160 |
+| Lotofácil 10 × 20 | 155.040 | 138.075,43 | 144.110,08 | 154.620 |
 
 Cobertura maior significa menos combinações pagas em duplicidade, sem prever quais dezenas sairão. Os resultados não demonstram lucro nem uma vantagem preditiva. Não atribua às apostas ampliadas os acertos observados nas cartelas simples.
 

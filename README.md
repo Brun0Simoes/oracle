@@ -1,10 +1,14 @@
-# Oracle 3.2
+# Oracle 3.3
 
-[**Comparar os 27 modelos e escolher no painel**](https://brun0simoes.github.io/oracle/#modelos) · [Tabela completa no GitHub e pesquisa de cobertura](MODELOS.md)
+[**Comparar os modelos e escolher no painel**](https://brun0simoes.github.io/oracle/#modelos) · [Tabela completa no GitHub e pesquisa de cobertura](MODELOS.md)
 
 [Abrir o gerador](https://brun0simoes.github.io/oracle/) · [Análise do modelo](https://brun0simoes.github.io/oracle/#analise) · [Protocolo do experimento](PROTOCOLO.md) · [Execuções da atualização](https://github.com/Brun0Simoes/oracle/actions/workflows/pages.yml)
 
 Aplicação em português para montar jogos simples da Mega da Virada e da Lotofácil, auditar as decisões e comparar estratégias em sorteios passados. O histórico serve para estudar hipóteses. Em sorteios uniformes, qualquer conjunto de bilhetes distintos do mesmo tamanho tem a mesma probabilidade de prêmio máximo. Não há garantia de prêmio nem demonstração de retorno financeiro.
+
+## Novidades da versão 3.3
+
+Há 38 estratégias na Mega e 51 na Lotofácil, mais a opção Aleatório em cada uma. Busque pelo nome na tabela. A V3.3 combina calibração dos erros com uma distribuição por blocos. No primeiro lote sem conflitos, oito jogos da Mega cobrem todas as combinações simples pagas sem repetições em qualquer tamanho. Na Lotofácil, isso vale para os dez jogos até 19 dezenas. Veja [resultados, limites e métodos anteriores](MODELOS.md). A primeira geração mantém a V3.2 para preservar a comparação com os testes anteriores.
 
 ## Usar pelo navegador
 

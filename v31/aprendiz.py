@@ -111,7 +111,8 @@ class Aprendiz:
                  "Corte V3": ant["Corte por erro"], "Acaso V3": ant["Corte aleatório"]}
         jogos.update({m: mapear(self.molde, lista) for m, lista in pos.items()})
         # Expor os previsores individuais e outros desenhos sem alterar a seleção 3.1.
-        for m in ("Bayes", "Ridge residual", "Rede neural", "XGBoost", "Athon", "Adaptativo",
+        for m in ("Uniforme", "Equilibrada", "V3 sem popularidade",
+                  "Bayes", "Ridge residual", "Rede neural", "XGBoost", "Athon", "Adaptativo",
                   "Poda por erro", "Genético", "Recozimento", "Popularidade", "Condicional"):
             jogos[m] = ant[m]
         escolhas, suspensos, aptos, saldos = self.seletor.decidir()
