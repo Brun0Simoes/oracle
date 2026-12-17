@@ -89,7 +89,7 @@ async function carregar(m,quantidade=0,inicio=false){
   const r=await fetch('./'+m+'.json',{cache:'no-store',signal:AbortSignal.timeout(90000)})
   if(!r.ok)throw Error('Não foi possível consultar a base.')
   const novo=await r.json()
-  if(novo.versao!=='3.4'||!novo.seletor||novo.modalidade!==m||novo.corte!==novo.concursos.length)throw Error('Dados inconsistentes. Atualize a página.')
+  if(novo.versao!=='3.5'||!novo.seletor35||novo.modalidade!==m||novo.corte!==novo.concursos.length)throw Error('Dados inconsistentes. Atualize a página.')
   if(!novo.modelos||!novo.metodos)throw Error('A nova tabela ainda está sendo publicada.')
   if(d)preferencias[modo]={modelo:modelo.value,dezenas:k.value,quantidade:q.value}
   const ls=quantidade?await lotes(novo,quantidade,modelo.value,Number(k.value)):await lotes(novo)

@@ -6,6 +6,7 @@ from v3.cartelas import mapear, moldes, validar
 from . import RAIZ
 from .extensoes import Extensoes, MEGA, LOTO
 from .seletor34 import Seletor34, NOVOS
+from .seletor35 import Seletor35, NOVOS35, DEZENA, BILHETE, AJUSTE, DUPLA
 import json
 from scipy.stats import binom
 from math import comb
@@ -18,13 +19,14 @@ METODOS = ("V3.2","V3.1","Local","Revisão","Recuperação","V3","Cobertura",
 
 
 def metodos(mega):
-    return (*NOVOS,"V3.3","Calibração",*METODOS,"Equilibrada","Uniforme","V3 sem popularidade",
+    return (*NOVOS35,*NOVOS,"V3.3","Calibração",*METODOS,"Equilibrada","Uniforme","V3 sem popularidade",
             *(MEGA if mega else LOTO))
 
 
 def catalogo(p, mega):
     """Resolver os vetos da política realmente executada, sem transferi-los entre modelos."""
     efetivo = dict(p["escolhas"])
+    efetivo.update(p["escolhas35"])
     efetivo["V3.2"] = p["analise"]["metodo"]
     efetivo["Recuperação"] = p["analise"]["recuperado"] or efetivo["V3.1"]
     lider=p["lider34"]
@@ -50,7 +52,9 @@ def rodar(dados,mega):
     motor=Motor(mega)
     extra=Extensoes(mega)
     nomes=metodos(mega)
-    auto=Seletor34(mega,nomes)
+    auto=Seletor34(mega,[m for m in nomes if m not in NOVOS35])
+    seletor35=Seletor35(mega)
+    trilha35=[]
     trilha=[]
     a=motor.a
     pred,y,_=estimar(dados,a.n,a.k,200 if mega else 30)
@@ -75,6 +79,16 @@ def rodar(dados,mega):
         p["jogos"].update(auto.decidir(p["jogos"],extra.ordem))
         decisao=auto.relatorio
         p["lider34"]=decisao["selecionados"][0]
+        p["jogos"].update(seletor35.decidir(p["jogos"],decisao["ordem"],extra.ajuste["ordem"]))
+        rel=seletor35.relatorio
+        p["escolhas35"]=rel["escolhas"]
+        origem=extra.ordem if mega else p["pos"]["Local"]
+        if not mega:
+            for nome in (DEZENA,BILHETE,AJUSTE,DUPLA):
+                usadas=set().union(*p["jogos"][nome])
+                p["vetos"][nome]=[x for x in p["vetos"]["Local"] if x+1 not in usadas]
+                if nome==DEZENA and rel["troca"]:
+                    p["vetos"][nome].append(rel["troca"][0]-1)
         if i==len(dados):
             break
         det=p["analise"]
@@ -89,6 +103,10 @@ def rodar(dados,mega):
             s=set(r["jogo"])
             pontos={m:[len(s.intersection(x)) for x in jogos] for m,jogos in p["jogos"].items()}
             mx={m:max(v) for m,v in pontos.items()}
+            trilha35.append([j+1,[x+1 for x in origem],rel["troca"],rel["bilhete"],
+                             rel["escolhas"]["V3.5"],rel["escolhas"]["Janela 3.5"],
+                             rel["linha"],rel["confirma"]])
+            seletor35.observar(mx)
             auto.observar(mx,y[j])
             trilha.append([j+1,i,[nomes.index(m) for m in decisao["selecionados"]],
                            decisao["ordem"],decisao["voltam"]])
@@ -126,10 +144,11 @@ def rodar(dados,mega):
             if metodo in METODOS and metodo!="Condicional":
                 c["cauda"]=float(binom.sf(c["meta"]-1,n,prob))
         tab["Acaso"]=dict(n=n,meta=ac["esperado_concursos"],faixa=np.quantile(ac["concursos"],[.025,.975]).tolist())
-    return dict(analise=p["analise"], jogos=p["jogos"]["V3.4"], caminhos={m:p["jogos"][m] for m in CAMINHOS},
+    return dict(analise=p["analise"], jogos=p["jogos"]["V3.5"], caminhos={m:p["jogos"][m] for m in CAMINHOS},
+                seletor35=rel,trilha35=trilha35,molde35=auto.grades[a.k] if mega else a.molde,
                 seletor=auto.relatorio, trilha=trilha, molde34=auto.grades[a.k],
                 blocos34={k:mapear(g,auto.ordem) for k,g in auto.grades.items()},
                 modelos=catalogo(p,mega), metodos=nomes, cobertura=None if mega else desenho,
                 calibracao=extra.ajuste, ampliadas={k:mapear(g,extra.ordem) for k,g in extra.moldes.items()},
                 historico=stats, auditoria=auditoria, concursos=dados, corte=len(dados),
-                data=dados[-1]["data"], modalidade="mega" if mega else "lotofacil", versao="3.4")
+                data=dados[-1]["data"], modalidade="mega" if mega else "lotofacil", versao="3.5")

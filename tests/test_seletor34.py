@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 from itertools import combinations
 from v32.seletor34 import Seletor34, CONTROLES, NOVOS
+from v32.seletor35 import NOVOS35
 from v32.execucao import metodos
 from v3.cartelas import mapear
 import numpy as np
@@ -17,7 +18,7 @@ class Selecao(unittest.TestCase):
         from itertools import groupby
         for mod,alvo in [("mega",4),("lotofacil",13)]:
             d=json.loads((SITE/(mod+".json")).read_text(encoding="utf8"))
-            ids=[i for i,m in enumerate(d["metodos"]) if m not in CONTROLES and m not in NOVOS]
+            ids=[i for i,m in enumerate(d["metodos"]) if m not in CONTROLES and m not in NOVOS+NOVOS35]
             lider={r[0]:r[2][0] for r in d["trilha"]}
             acc=np.zeros((2,len(ids)))
             pesos=np.zeros(2)
@@ -37,7 +38,7 @@ class Selecao(unittest.TestCase):
     def test_aprender_apos_decisao(self):
         for mega in (False, True):
             d=json.loads((SITE/("mega.json" if mega else "lotofacil.json")).read_text(encoding="utf8"))
-            s=Seletor34(mega,metodos(mega))
+            s=Seletor34(mega,[m for m in metodos(mega) if m not in NOVOS35])
             ordem=list(range(s.n))
             jogos={m:c["jogos"] for m,c in d["modelos"].items()}
             jogos["Calibração"]=jogos["V3.3"]
@@ -61,7 +62,7 @@ class Selecao(unittest.TestCase):
     def test_auditoria_completa(self):
         for mod in ("mega","lotofacil"):
             d=json.loads((SITE/(mod+".json")).read_text(encoding="utf8"))
-            self.assertEqual(d["versao"],"3.4")
+            self.assertEqual(d["versao"],"3.5")
             self.assertEqual(len(d["trilha"]),d["seletor"]["total"])
             nomes=d["metodos"]
             mega=mod=="mega"

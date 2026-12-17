@@ -23,7 +23,7 @@ $('#wave').innerHTML='<defs><linearGradient id="w"><stop stop-color="#9d33fc" st
   return '<path d="M0 '+(170+a*80)+' C190 '+(-110+a*240)+' 205 '+(330-a*50)+' 370 '+(170-a*80)+' S500 '+(-120+450*a)+' 780 '+(195-220*a)+'" fill="none" stroke="url(#w)" stroke-width="1.15" opacity=".78"/>'
 }).join('')
 
-export function lotes(d,quantidade=0,modelo='V3.4',k=d.jogos[0].length){
+export function lotes(d,quantidade=0,modelo='V3.5',k=d.jogos[0].length){
   return new Promise((resolve,reject)=>{
     const req=indexedDB.open('oracle-modelo',1)
     req.onupgradeneeded=()=>req.result.createObjectStore('lotes',{autoIncrement:true})

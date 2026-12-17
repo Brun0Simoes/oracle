@@ -2,6 +2,12 @@ import {$,tabela,csv} from './base.mjs'
 import {estimar} from './gerador.mjs'
 
 export const descricao={
+  'V3.5':'Mantém a V3.3 na Mega e a Troca local na Lotofácil até que outra opção supere a referência no histórico e no período recente.',
+  'Dezena 3.5':'Troca a dezena usada de pior posição pela melhor ausente na ordem da V3.4, se a posição melhorar.',
+  'Bilhete 3.5':'Substitui até um jogo pelo da V3.4 que mais melhora a soma de posições sem reduzir a cobertura da meta.',
+  'Janela 3.5':'Dá preferência ao saldo dos últimos 250 concursos, mesmo se o histórico completo for desfavorável.',
+  'Ajuste 3.5':'Muda uma única ocorrência da dezena, priorizando o bilhete com maior redução na sobreposição com os demais.',
+  'Confirmação 3.5':'Só aceita a proposta de Bilhete 3.5 quando a soma das posições também melhora pela ordem da V3.3.',
   'V3.4':'Seleciona quatro estratégias automaticamente, combina suas escolhas e revê dezenas subestimadas. Usa os blocos da V3.3.',
   'Líder 3.4':'Usa só a cartela simples e os vetos da primeira colocada na classificação automática.',
   'Sem correção 3.4':'Combina os quatro modelos escolhidos antes de revisar as dezenas subestimadas.',
@@ -63,7 +69,7 @@ export function configurar(d,preferencia){
   const k=d.jogos[0].length
   $('#modelo').replaceChildren(...[...d.metodos,'Acaso'].map(m=>new Option(rotulo(m),m)))
   $('#dezenas').replaceChildren(...Array.from({length:21-k},(_,i)=>new Option(String(i+k),String(i+k))))
-  $('#modelo').value=preferencia?.modelo||'V3.4'
+  $('#modelo').value=preferencia?.modelo||'V3.5'
   $('#dezenas').value=preferencia?.dezenas||k
   $('#q').value=preferencia?.quantidade||d.jogos.length
 }
@@ -78,6 +84,7 @@ export function resumo(d){
     '<a href="https://loterias.caixa.gov.br/Paginas/'+(mod==='mega'?'Mega-Sena':'Lotofacil')+'.aspx" target="_blank" rel="noopener">Tabela CAIXA ↗</a>'
   $('#explicacao').textContent=descricao[m]+(m==='V3.4'?' Seleção atual · '+d.seletor.selecionados.map(rotulo).join(' · '):'')
   $('#explicacao').title=descricao[m]
+  if(d.seletor35.escolhas[m])$('#explicacao').textContent+=' Escolha atual · '+rotulo(d.seletor35.escolhas[m])
 }
 export function comparar(d,escolher){
   const mega=d.modalidade==='mega',h=mega?4:13
@@ -88,6 +95,9 @@ export function comparar(d,escolher){
     <p id="escopo"></p><p>Toque no nome para selecionar. O sinal + indica concursos com pelo menos um acerto nessa faixa. As colunas sem + contam bilhetes exatos.</p>
     <div class="busca"><input type="search" placeholder="Buscar modelo" id="buscar" aria-label="Buscar modelo"><span id="contagem" aria-live="polite"></span></div>
     <div id="comparativo"></div>
+    <details><summary>Como funciona a V3.5?</summary>
+    <p>A referência é ${mega?'a V3.3':'a Troca local'}. Cada alternativa ganha um ponto quando só ela atinge ${h}+ e perde um quando só a referência atinge. Depois de 100 concursos, a V3.5 exige saldo acumulado de pelo menos dois e saldo positivo nos últimos 250. Escolhe o maior saldo acumulado e desempata pelo recente.</p>
+    <p>Dezena e Bilhete testam mudanças pequenas. A terceira alternativa é a cartela inteira da V3.4. Todas continuam em avaliação. Consulte Análise para ver os saldos e exportar os jogos de cada data.</p></details>
     <details><summary>Como funciona a V3.4 automática?</summary>
     <p>A classificação usa apenas resultados de datas anteriores. O modelo combina as quatro primeiras estratégias com cartelas diferentes. Os pesos são 40%, 30%, 20% e 10%. A revisão favorece dezenas que ficaram entre as últimas posições e saíram acima do esperado em situações anteriores. A grade segue a distribuição da V3.3.</p>
     <p>Compare com Líder 3.4 para testar a primeira colocada sozinha e com Sem correção 3.4 para medir o efeito da revisão. Em Análise, consulte as notas de cada estratégia e baixe o histórico de decisões.</p></details>

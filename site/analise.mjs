@@ -1,5 +1,24 @@
 import {$,pad,nums,tabela,csv,data} from './base.mjs'
 import {descricao,rotulo,moeda} from './modelos.mjs'
+import {historico35} from './v35.mjs'
+function painel35(l){
+ const s=l.seletor35
+ if(!s)return ''
+ const metodo=l.analise.metodo,base=rotulo(s.base)
+ const regra=l.modelo==='V3.5'?'Após 100 concursos, a troca exige saldo acumulado de pelo menos +2 e saldo positivo nos últimos 250. Vence o maior saldo acumulado, com desempate pelo recente.':
+   l.modelo==='Janela 3.5'?'Após 100 concursos, esta opção prioriza o maior saldo positivo dos últimos 250 e desempata pelo histórico total.':'Você escolheu esta alternativa diretamente. A classificação abaixo é informativa.'
+ return `<section id="selecao35">
+ <h2>Decisão da V3.5</h2>
+ <div class="resumo35"><div>Referência<b>${base}</b></div><div>Estratégia usada<b>${rotulo(metodo)}</b></div><div>Resultados anteriores<b>${s.n.toLocaleString('pt-BR')}</b></div></div>
+ <p>${regra} Um ganho ocorre quando apenas a alternativa chega a ${l.modalidade==='mega'?4:13}+ acertos. Na situação inversa, conta uma perda. Os empates valem zero.</p>
+ ${tabela(['Alternativa','Ganhos','Perdas','Saldo total','Últimos 250','Apta na V3.5'],s.placar.map(p=>[p.nome,p.ganhos,p.perdas,p.saldo,p.recente,p.apto?'Sim':'Não']))}
+ <p><b>Proposta de dezena</b> · ${s.troca.length?'Sairia '+pad(s.troca[0])+' e entraria '+pad(s.troca[1])+' em todos os jogos afetados, seguindo a classificação da V3.4.':'Nenhuma dezena de fora ficou mais bem colocada.'} ${metodo==='Dezena 3.5'&&s.troca.length?'Troca aplicada.':''}</p>
+ <p><b>Proposta de bilhete</b> · ${s.bilhete.length?'O jogo '+pad(s.bilhete[0])+' da referência daria lugar ao jogo '+pad(s.bilhete[1])+' da V3.4. É a maior melhora na soma de posições entre as trocas que preservam a cobertura.':'Nenhuma troca melhorou a soma de posições preservando a cobertura.'} ${metodo==='Bilhete 3.5'&&s.bilhete.length?'Troca aplicada.':''}</p>
+ ${metodo==='Ajuste 3.5'?'<p>O ajuste '+(s.linha?'mudou apenas o jogo '+pad(s.linha)+'.':'manteve a referência.')+'</p>':''}
+ ${metodo==='Confirmação 3.5'?'<p>'+(s.confirma?'A V3.3 confirmou a troca de bilhete.':'Sem confirmação da V3.3, a cartela original foi mantida.')+'</p>':''}
+ <p>A comparação vale para os ${l.modalidade==='mega'?8:10} jogos simples de referência. Ampliações e ajustes para evitar repetições podem mudar a cartela gerada.</p>
+ </section>`
+}
 function painel34(l,med){
  const s=l.seletor
  if(!s)return ''
@@ -36,6 +55,7 @@ export function analise(d,l){
  <p>A nota combina 80% da média dos desvios com 20% do consenso das posições ajustado à escala dos desvios. A nota serve para ordenar as dezenas e não representa uma chance de acerto.</p>
  <p>Ordem aplicada · ${nums(l.calibracao.ordem)}</p>
  ${m==='V3.3'?'<p>A V3.3 usa blocos predefinidos para os primeiros jogos de cada tamanho. Se houver repetição com o histórico ou sobrarem jogos a preencher, o gerador busca variações.</p>':''}</details>`:''}
+ ${painel35(l)}
  ${painel34(l,med)}
  ${espelho}
  <p>A comparação lê todos os concursos anteriores da modalidade${mega?', incluindo os regulares da Mega-Sena. A Mega da Virada é avaliada à parte':''}. Compara frequência suavizada, regressão, rede neural, XGBoost, combinação de correções e média adaptativa. Os pesos mudam conforme o erro dos modelos após cada resultado confirmado.</p></article>
@@ -66,6 +86,11 @@ export function analise(d,l){
 }
 
 export function vincular(d,l){
+ const exportar=document.createElement('button')
+ exportar.id='trilha35'
+ exportar.textContent='Histórico da V3.5'
+ $('#audit').before(exportar)
+ exportar.onclick=()=>csv('selecao-35-'+d.modalidade,historico35(d))
  const botao=document.createElement('button')
  botao.textContent='Histórico da V3.4'
  botao.id='trilha'

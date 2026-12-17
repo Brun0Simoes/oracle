@@ -2,7 +2,7 @@
 
 [Abrir e selecionar o modelo no painel](https://brun0simoes.github.io/oracle/#modelos) · [Gerar jogos](https://brun0simoes.github.io/oracle/) · [Protocolo](PROTOCOLO.md)
 
-Use o nome da linha no painel para preencher **Modelo**. Ajuste **Jogos** e **Dezenas por jogo** e clique em **Gerar jogos**. A primeira geração usa a V3.4. O navegador conserva os lotes e a última escolha. Modelos diferentes podem chegar à mesma cartela. O painel respeita o histórico do navegador, inclusive ao trocar de modelo. A opção Aleatório usa amostragem uniforme entre combinações ainda disponíveis.
+Use o nome da linha no painel para preencher **Modelo**. Ajuste **Jogos** e **Dezenas por jogo** e clique em **Gerar jogos**. A primeira geração usa a V3.5. O navegador conserva os lotes e a última escolha. Modelos diferentes podem chegar à mesma cartela. O painel respeita o histórico do navegador, inclusive ao trocar de modelo. A opção Aleatório usa amostragem uniforme entre combinações ainda disponíveis.
 
 ## Comparação histórica com apostas simples
 
@@ -12,6 +12,12 @@ Cada modelo usa a mesma quantidade de jogos por concurso, oito na Mega e dez na 
 
 | Modelo | Mega 4+ | Final 4+ | Viradas máx. | Loto 13+ | Final 13+ | Loto 11+ |
 |---|---:|---:|---:|---:|---:|---:|
+| V3.5 | 11 | 7 | 2 | 74 | 17 | 2668 |
+| Dezena 3.5 | 12 | 9 | 3 | 66 | 14 | 2615 |
+| Bilhete 3.5 | 13 | 8 | 3 | 75 | 17 | 2601 |
+| Janela 3.5 | 10 | 6 | 2 | 67 | 15 | 2708 |
+| Ajuste 3.5 | 12 | 9 | 3 | 75 | 18 | 2624 |
+| Confirmação 3.5 | 12 | 8 | 3 | 75 | 17 | 2586 |
 | V3.4 | 10 | 2 | 3 | 61 | 13 | 2923 |
 | Líder 3.4 | 8 | 3 | 3 | 62 | 9 | 2690 |
 | Sem correção 3.4 | 9 | 2 | 3 | 60 | 14 | 2914 |
@@ -79,6 +85,42 @@ O corte aleatório V3 usa uma seleção casual de exclusões sobre uma ordem ada
 ### O que dá para concluir
 
 A liderança muda por período. Na Lotofácil, Troca local atingiu 75 vezes a meta no histórico completo e 17 no trecho final. Bayes atingiu 63 e 24. A mistura Grade 4 + Base 6 atingiu 70 e 26. A V3.1 conseguiu seis quadras na metade final da Mega. Nenhum método atingiu quatro pontos nas Viradas. As estratégias compartilham dados, e o período final já foi examinado. Escolher o maior total depois do teste introduz viés. A comparação serve para acompanhamento prospectivo. As técnicas de [validação com origem móvel](https://otexts.com/fpp3/tscv.html) e o estudo de [White sobre seleção entre muitas alternativas](https://users.ssc.wisc.edu/~behansen/718/White2000.pdf) orientam essa interpretação.
+
+## V3.5 e aprendizado com os erros da V3.4
+
+Nos concursos regulares em que a V3.3 alcançou 4+ na Mega, a V3.4 ficou abaixo de quatro em todos os 12. Na Lotofácil, as 61 ocorrências de 13+ da V3.4 também foram em concursos distintos das 75 da Troca local. A [V3.5](v32/seletor35.py) usa essas referências por modalidade e testa quanto se perde ao modificar seus bilhetes. A escolha das referências já considera os estudos anteriores. O histórico é exploratório.
+
+- **Dezena 3.5** substitui a dezena presente de pior classificação pela ausente mais bem classificada na ordem da V3.4, se a posição melhorar. A troca ocorre em todos os bilhetes que contêm a dezena.
+- **Bilhete 3.5** procura substituir um único bilhete da referência por um da V3.4. Escolhe a maior redução positiva na soma das posições. A interseção com cada outro bilhete fica limitada a uma dezena na Mega e dez na Lotofácil. Com esse limite, dois bilhetes não podem atingir a meta juntos, o que preserva o número de resultados distintos cobertos. Na ausência de troca válida, mantém a referência.
+- **V3.5 automática** mantém a referência nos primeiros 100 concursos. As alternativas Dezena, Bilhete e V3.4 integral ganham um ponto se só elas atingirem a meta e perdem um se só a referência a atingir. O modelo avalia cada uma separadamente, inclusive quando não foi escolhida. Exige saldo acumulado de pelo menos dois e saldo positivo nos últimos 250 concursos disponíveis. Vence o maior saldo acumulado, com desempate pelo recente e depois pela ordem das alternativas. Se ninguém passar, conserva a referência.
+- **Janela 3.5** também espera 100 concursos, mas exige apenas saldo recente positivo. Desempata pelo acumulado.
+- **Ajuste 3.5** limita a proposta de Dezena a um bilhete. Escolhe aquele em que a troca mais reduz a soma dos quadrados das interseções com os demais.
+- **Confirmação 3.5** só aceita a proposta de Bilhete se a soma de posições também melhorar segundo a ordem da V3.3.
+
+Ajuste e Confirmação foram testadas após observar os quatro primeiros resultados. São alternativas exploratórias e não participam da seleção automática. A regra da V3.5 permaneceu a mesma. As decisões de um dia são fechadas antes de incorporar qualquer resultado da data. Na Mega, os resultados de Viradas anteriores participam do aprendizado, mas o especial 3010 é excluído da pontuação. Os bilhetes ampliados e as variações para evitar repetições não entram na comparação.
+
+### Acertos exatos e comparação no mesmo concurso
+
+As colunas de ganhos e perdas comparam cada método à V3.3 na Mega e à Troca local na Lotofácil. As demais colunas contam bilhetes, na ordem das faixas indicadas.
+
+| Estratégia | Mega 4 / 5 / 6 | Ganhos / perdas | Loto 13 / 14 / 15 | Ganhos / perdas |
+|---|---:|---:|---:|---:|
+| V3.5 automática | 11 / 0 / 0 | 2 / 3 | 71 / 3 / 0 | 13 / 14 |
+| Dezena 3.5 | 12 / 0 / 0 | 1 / 1 | 65 / 1 / 0 | 14 / 23 |
+| Bilhete 3.5 | 13 / 0 / 0 | 1 / 0 | 74 / 1 / 0 | 5 / 5 |
+| Janela 3.5 | 10 / 0 / 0 | 3 / 5 | 64 / 3 / 0 | 18 / 26 |
+| Ajuste 3.5 | 12 / 0 / 0 | 1 / 1 | 74 / 1 / 0 | 3 / 3 |
+| Confirmação 3.5 | 12 / 0 / 0 | 0 / 0 | 74 / 1 / 0 | 5 / 5 |
+| V3.4 | 10 / 0 / 0 | 10 / 12 | 58 / 3 / 0 | 61 / 75 |
+| Referência de cada modalidade | 12 / 0 / 0 | — | 74 / 1 / 0 | — |
+
+Bilhete 3.5 superou a V3.3 por um concurso no total, mas empatou em oito no trecho final da Mega. Na Lotofácil, Ajuste 3.5 empatou em 75 no total e fez 18 contra 17 nos últimos mil. A versão automática manteve a V3.3 em 1.418 dos 1.942 regulares e a Troca local em 2.872 dos 3.825 sorteios. Nas 17 Viradas, o máximo da automática foi dois e o de Bilhete foi três.
+
+A média e a faixa aleatórias da tabela usam lotes aleatórios de bilhetes diferentes. O fato de alguns totais excederem a faixa central de 95% de uma estratégia isolada não prova vantagem após explorar tantas alternativas. As diferenças de um concurso e os recortes divergentes recomendam acompanhamento em sorteios futuros.
+
+### Como reproduzir
+
+Execute `python -m v32 --offline --recalcular` e depois `python -m v32.comparar35` no ambiente do projeto. O [comparador](v32/comparar35.py) mostra separadamente os resultados posteriores às bases de desenvolvimento, Mega 3099 e Lotofácil 3856. A comparação fixa termina em 3855 na Lotofácil, como nas versões anteriores. A trilha da V3.5 inclui também o concurso 3856. A aba Análise exporta o corte, a estratégia usada, as propostas, os máximos das alternativas, os jogos da V3.5 e os acertos. Os testes em Python reconstroem os saldos por data e os testes em JavaScript reconstroem as cartelas e confrontam seus máximos com a auditoria.
 
 ## V3.4 e seleção automática
 

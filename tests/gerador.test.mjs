@@ -2,12 +2,27 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gerar,chave,estimar,cobertura} from '../site/gerador.mjs'
+import {reconstruir35} from '../site/v35.mjs'
 test('União de três jogos ampliados com a mesma combinação central',()=>{
  const jogos=[7,8,9].map(x=>[1,2,3,4,5,6,x])
  assert.equal(cobertura(jogos,6),19)
  assert.equal(cobertura(Array(13).fill(jogos[0]),6),null)
 })
 for(const mod of ['mega','lotofacil']){
+ test('Reconstrução da V3.5 e das alternativas em '+mod,()=>{
+   const d=JSON.parse(readFileSync('site/'+mod+'.json'))
+   const modelos=[d.seletor35.base,'V3.4','Dezena 3.5','Bilhete 3.5','Janela 3.5','Ajuste 3.5','Confirmação 3.5']
+   const rows=new Map(d.auditoria.map(r=>[r[0],r]))
+   for(let i=0;i<d.trilha35.length;i++){
+     const r=reconstruir35(d,i),row=rows.get(r.n)
+     if(!row)continue
+     assert.equal(row[1],r.corte)
+     assert.equal(Math.max(...r.acertos),row[10+d.metodos.indexOf('V3.5')])
+     assert.deepEqual(r.maximos,modelos.map(m=>row[10+d.metodos.indexOf(m)]))
+     for(const [j,x] of r.jogos.entries())for(const y of r.jogos.slice(j+1))
+       assert(x.filter(a=>y.includes(a)).length<=(mod==='mega'?1:10))
+   }
+ })
  for(const modelo of ['V3.3','V3.4'])test(modelo+' e combinações simples únicas em '+mod,()=>{
    const d=JSON.parse(readFileSync('site/'+mod+'.json'))
    const base=mod==='mega'?6:15

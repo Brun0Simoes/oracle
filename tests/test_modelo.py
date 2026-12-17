@@ -34,9 +34,9 @@ class Modelo(unittest.TestCase):
             d=json.loads((RAIZ/"site"/(mod+".json")).read_text(encoding="utf8"))
             from v32.execucao import metodos
             self.assertEqual(tuple(d["metodos"]),metodos(mod=="mega"))
-            self.assertEqual(len(d["metodos"]),41 if mod=="mega" else 54)
+            self.assertEqual(len(d["metodos"]),47 if mod=="mega" else 60)
             self.assertEqual(set(d["metodos"]),set(d["modelos"]))
-            self.assertEqual(d["jogos"],d["modelos"]["V3.4"]["jogos"])
+            self.assertEqual(d["jogos"],d["modelos"]["V3.5"]["jogos"])
             for i,m in enumerate(d["metodos"],10):
                 v=d["modelos"][m]
                 self.assertEqual(len(set(map(tuple,v["jogos"]))),q)

@@ -1,4 +1,8 @@
 /* Controles e comparação */
+#selecao35{border-top:1px solid var(--line);padding-top:18px;margin:20px 0}
+.resumo35{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:#f7f4ff;padding:16px;border-radius:12px;color:#5f537d;font-size:13px}
+.resumo35 b{display:block;color:#421687;font-size:18px;margin-top:5px}
+@media(max-width:590px){.resumo35{grid-template-columns:1fr 1fr;gap:14px}.resumo35 div:last-child{grid-column:1/-1}.resumo35 b{font-size:16px}}
 #selecao34{border-top:1px solid #e4def3;padding-top:20px;margin-top:18px}
 #selecao34 summary{cursor:pointer}
 #selecao34 h2{line-height:1.35;font-size:18px}
