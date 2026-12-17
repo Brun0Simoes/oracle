@@ -1,0 +1,9 @@
+# Experimento 3.2
+
+O protocolo antecede a contagem da 3.2. O histórico já foi explorado nas versões anteriores. Não tratar a parte final como teste independente.
+
+- Mesmas 8 apostas de seis e 10 de quinze. Recalcular 3.1, Local, 3.2 e alternativas sem componentes. Avaliar concursos com 4+ ou 13+, por faixa exata, e comparar com 100 mil séries aleatórias sem bilhetes repetidos por concurso. Mega regular 1140–3099 sem Viradas e especial 3010, período final desde 2121. Viradas separadas. Lotofácil 31–3855, período final desde 2856. Novos resultados alimentam a geração, sem alterar essas janelas.
+- Cada data utiliza somente dados de dias anteriores. O erro de exclusão aprende inclusive com os vetos não adotados. Estimar o risco de uma dezena sair por grupos de posição, votos, presença recente e histórico de vetos. Regularizar pela média uniforme e reduzir o peso dos exemplos antigos.
+- Testar todas as trocas de uma vetada por uma presente no método Local. Cada troca preserva o desenho e a cobertura exata na meta. Medir alterações de 3+ ou 12+ em 256 cenários simulados comuns, metade uniformes e metade desfavoráveis aos vetos. Escolher uma única alteração se houver melhora no teste de esforço e a diferença de risco estimado exceder 0,02. As simulações não são evidência de previsão.
+- Manter as estratégias suspensas em observação. Estimar o saldo pareado contra a escolha da 3.1 nas últimas 200 suspensões de cada caminho. Exigir pelo menos 25, vantagem superior a 1,25 erros padrão e saldo não negativo de concursos na meta. A 3.2 recupera o caminho com melhor evidência quando elegível. Sem recuperação, aplica a revisão de Local. Também medir a revisão sem recuperação e a recuperação sobre a 3.1. Esse limiar é uma heurística.
+- Arquivar os critérios e não selecionar o vencedor retrospectivo. Os relatórios de outras quantidades ou gerações adicionais descrevem as cartelas geradas, sem atribuir a elas o desempenho do teste padrão.

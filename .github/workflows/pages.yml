@@ -1,0 +1,60 @@
+name: Oracle Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 0,1,2,3,9,15,21 * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: oracle-pages
+  cancel-in-progress: false
+jobs:
+  publicar:
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/cache/restore@v4
+        with:
+          path: .run
+          key: oracle-32-${{ github.run_id }}
+          restore-keys: oracle-32-
+      - name: Atualizar dados e recalcular quando necessário
+        run: |
+          python -m pip install -r requirements.txt
+          mkdir -p .run
+          cp -n site/*.json .run/
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            python -m v32 --destino .run
+          else
+            python -m v32 --destino .run --recalcular
+          fi
+          cp .run/*.json site/
+          python -m unittest discover -s tests -v
+          node --test tests/gerador.test.mjs
+      - uses: actions/cache/save@v4
+        with:
+          path: .run
+          key: oracle-32-${{ github.run_id }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: publish
+        uses: actions/deploy-pages@v4

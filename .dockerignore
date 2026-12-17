@@ -1,0 +1,6 @@
+.git
+**/__pycache__
+.venv
+.run
+.deps-v3
+node_modules

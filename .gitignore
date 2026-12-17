@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+.deps-v3/
+.run/
+node_modules/
+.env
+*.tmp

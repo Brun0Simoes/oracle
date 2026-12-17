@@ -1,0 +1,10 @@
+services:
+  oracle:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-8086}:8080"
+    volumes:
+      - estado:/state
+volumes:
+  estado:

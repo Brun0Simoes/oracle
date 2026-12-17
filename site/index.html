@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#460977"><title>Oracle · Gerador de jogos</title>
+<link rel="stylesheet" href="estilo.css">
+<link rel="icon" href="logo.svg">
+</head><body>
+<header><div class="wrap bar">
+<a href="#gerador" class="brand"><img src="logo.svg" width="48" height="38" alt="">Oracle</a>
+<nav><a href="#gerador" data-icon="grid">Gerador</a><a href="#analise" data-icon="chart">Análise do modelo</a><a href="#historico" data-icon="clock">Histórico</a></nav>
+<a class="git" href="https://github.com/Brun0Simoes/oracle" aria-label="Código no GitHub" data-icon="github"></a>
+<span class="version">Modelo 3.2</span>
+</div></header>
+<main class="wrap">
+<div class="heading"><div><h1>Gerador de jogos</h1><p id="sub">Escolha a modalidade e monte sua combinação.</p></div>
+<button id="sync" data-icon="refresh">Atualizar dados</button></div>
+<section class="hero"><svg id="wave" viewBox="0 0 780 220" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="modos"><button data-m="mega" data-icon="clover" aria-pressed="true">Mega da Virada</button><button data-m="lotofacil" data-icon="grid" aria-pressed="false">Lotofácil</button></div>
+<div id="base" role="status">Consultando histórico…</div>
+<form><label for="q">Quantidade de jogos</label><div class="step"><button type="button" id="menos" aria-label="Diminuir">−</button><input id="q" type="number" min="1" max="1000" required value="8" inputmode="numeric"><button type="button" id="mais" aria-label="Aumentar">+</button></div><button id="go" type="submit">Gerar jogos <span>↗</span></button></form>
+</section>
+<p id="aviso" role="alert" hidden></p>
+<div id="view" aria-live="polite">Carregando dados…</div>
+<footer>Sorteios são aleatórios. Nenhum modelo garante prêmios. <a href="https://loterias.caixa.gov.br/">Loterias CAIXA</a> · 18+</footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.mjs"></script></body></html>
