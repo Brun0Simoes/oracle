@@ -2,13 +2,27 @@ import json
 import unittest
 from itertools import combinations
 from unittest.mock import patch
-from v32.dados import carregar,atualizar
+from v32.dados import carregar,atualizar,espelho
 from v32.motor import Motor,simular_trocas
 from v32 import RAIZ,SEMENTE
 import numpy as np
 
 
 class Modelo(unittest.TestCase):
+    def test_contingencia(self):
+        for mega in (True, False):
+            dados=carregar(mega)
+            bruto=[dict(loteria="megasena" if mega else "lotofacil",concurso=r["n"],
+                        data="/".join(reversed(r["data"].split("-"))),dezenas=r["jogo"],
+                        valorArrecadado=r["arrec"],premiacoes=[dict(faixa=3,ganhadores=r["g"])])
+                   for r in dados[-11:]]
+            self.assertEqual(espelho(dados[:-1],mega,lambda _:bruto),dados)
+            with self.assertRaises(ValueError):
+                espelho(dados,mega,lambda _:bruto[:-1])
+            bruto[-3]["dezenas"]=[1]*6
+            with self.assertRaises(ValueError):
+                espelho(dados,mega,lambda _:bruto)
+
     def test_incremental(self):
         dados=carregar(True)
         r=dados[-1]

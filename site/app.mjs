@@ -59,10 +59,10 @@ function mostrar(){
  if(!d||!l)return
  const dataCorte=new Date(d.data+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'}).replaceAll(' de ',' ').replace('.','')
  $('#base').textContent='Base até o concurso '+d.corte+' · '+dataCorte
- const quando=d.confirmacao?'Última confirmação da Caixa em '+data(d.confirmacao)+' (Brasília).':'Base sem confirmação recente.'
+ const quando=d.confirmacao?'Última verificação por '+(d.fonte||'CAIXA')+' em '+data(d.confirmacao)+' (Brasília).':'Base sem confirmação recente.'
  $('#base').title=quando
- const antiga=d.status!=='confirmado'||!d.confirmacao||Date.now()-Date.parse(d.confirmacao)>86400000
- avisar([antiga?'Atualização pendente. '+quando:'',l.corte!==d.corte?'Este lote usa o concurso '+l.corte+'. Gere um novo lote para usar a base atual.':''].filter(Boolean).join(' '))
+ const antiga=!['confirmado','espelho'].includes(d.status)||!d.confirmacao||Date.now()-Date.parse(d.confirmacao)>86400000
+ avisar([antiga?'Consulta pendente. '+quando:d.status==='espelho'?quando:'',l.corte!==d.corte?'Este lote usa o concurso '+l.corte+'. Gere um novo lote para usar a base atual.':''].filter(Boolean).join(' '))
  if(t==='gerador')gerador()
  if(t==='analise'){el.innerHTML=analise(d,l);vincular(d,l)}
  if(t==='historico')historico()
@@ -86,7 +86,7 @@ async function carregar(m,quantidade=0,inicio=false){
   if(quantidade)location.hash='gerador'
   mostrar()
   if(quantidade)toast(quantidade+' jogo(s) sem repetição · lote salvo')
-  else if(!inicio)toast(d.confirmacao?'Caixa verificada em '+data(d.confirmacao):'Base local')
+  else if(!inicio)toast(d.confirmacao?(d.fonte||'CAIXA')+' · '+data(d.confirmacao):'Base local')
  }catch(e){
   if(l)mostrar();else $('#base').textContent='Base indisponível'
   avisar('Operação interrompida. '+e.message+' Tente atualizar os dados.')

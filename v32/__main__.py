@@ -4,14 +4,16 @@ import json
 import os
 from pathlib import Path
 from . import RAIZ
-from .dados import carregar, atualizar, validar
+from .dados import carregar, atualizar, validar, espelho
 from .execucao import rodar
 
 
 def sincronizar(destino, nome, online=True, forcar=False):
     mega=nome=="mega"
     arq=destino/(nome+".json")
-    antigo=json.loads(arq.read_text(encoding="utf8")) if arq.exists() else None
+    fontes={arq,RAIZ/"site"/(nome+".json")}
+    opcoes=[json.loads(f.read_text(encoding="utf8")) for f in fontes if f.exists()]
+    antigo=max(opcoes,key=lambda x:(x["corte"],x.get("confirmacao",""),x.get("consulta","")),default=None)
     dados=antigo["concursos"] if antigo else carregar(mega)
     validar(dados,mega)
     status="local"
@@ -20,15 +22,24 @@ def sincronizar(destino, nome, online=True, forcar=False):
             dados=atualizar(dados,mega)
             status="confirmado"
         except Exception as exc:
-            print(nome,"última base preservada",type(exc).__name__,exc,flush=True)
-            status="falha"
+            print(nome,"CAIXA indisponível",type(exc).__name__,exc,flush=True)
+            try:
+                dados=espelho(dados,mega)
+                status="espelho"
+            except Exception as outro:
+                print(nome,"última base preservada",type(outro).__name__,outro,flush=True)
+                status="falha"
     if forcar or not antigo or len(dados)!=antigo["corte"]:
         resultado=rodar(dados,mega)
     else:
         resultado=antigo
     agora=dt.datetime.now(dt.timezone.utc).isoformat()
-    if status=="confirmado":
+    if status in ("confirmado","espelho"):
         resultado["confirmacao"]=agora
+        resultado["fonte"]="CAIXA" if status=="confirmado" else "Loterias Caixa API (espelho)"
+    elif antigo and antigo.get("confirmacao"):
+        resultado["confirmacao"]=antigo["confirmacao"]
+        resultado["fonte"]=antigo.get("fonte","CAIXA")
     resultado.update(status=status,consulta=agora)
     temp=arq.with_suffix(".tmp")
     temp.write_text(json.dumps(resultado,ensure_ascii=False,separators=(",",":"),allow_nan=False),encoding="utf8")

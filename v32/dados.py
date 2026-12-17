@@ -70,3 +70,32 @@ def atualizar(dados,mega,fonte=buscar):
     saida.append(novo)
     validar(saida,mega)
     return saida
+
+
+def espelho(dados,mega,fonte=buscar):
+    """Validar a região de sobreposição antes de aceitar a extensão."""
+    mod="megasena" if mega else "lotofacil"
+    bruto=fonte("https://loteriascaixa-api.herokuapp.com/api/"+mod)
+    por_numero={int(r["concurso"]):r for r in bruto}
+    if len(por_numero)!=len(bruto) or not bruto:
+        raise ValueError("Histórico alternativo incompleto")
+    ultimo=max(por_numero)
+    if ultimo<len(dados):
+        raise ValueError(f"Espelho em atraso no concurso {ultimo}")
+    saida=list(dados)
+    for i in range(max(1,len(dados)-9),ultimo+1):
+        r=por_numero[i]
+        if r["loteria"]!=mod:
+            raise ValueError("Modalidade incorreta")
+        linha=importar(dict(numero=i, dataApuracao=r["data"],listaDezenas=r["dezenas"],
+                            indicadorConcursoEspecial=2 if r.get("concursoEspecial") else 0,
+                            valorArrecadado=r["valorArrecadado"],
+                            listaRateioPremio=[dict(faixa=p["faixa"],numeroDeGanhadores=p["ganhadores"])
+                                               for p in r["premiacoes"]]),mega)
+        if i<=len(dados):
+            if any(linha[k]!=dados[i-1][k] for k in ("data","jogo")):
+                raise ValueError(f"Divergência no concurso {i}")
+        else:
+            saida.append(linha)
+    validar(saida,mega)
+    return saida
